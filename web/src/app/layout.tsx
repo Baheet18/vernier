@@ -54,8 +54,9 @@ export default function RootLayout({ children }: { children: ReactNode }) {
                   Vernier (Solana Devnet only)
                 </p>
                 <p className="mt-0.5">
-                  All pools use demo test USDC. Closer earns more, settled via
-                  Pyth Oracle server-side script.
+                  All pools use demo test USDC. Closer earns more &middot;
+                  Settled deterministically via Pyth Network price feeds at
+                  expiry.
                 </p>
               </div>
               <div className="flex flex-wrap items-center gap-5">

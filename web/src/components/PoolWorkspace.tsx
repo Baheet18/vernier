@@ -182,19 +182,24 @@ function PoolWorkspaceInner() {
         </div>
 
         {/* Asset title & schedule hairline */}
-        <div className="flex flex-col gap-2 border-b border-line pb-4 sm:flex-row sm:items-baseline sm:justify-between">
-          <h1 className="font-serif text-4xl font-normal tracking-tight text-ink">
-            {asset}
-          </h1>
-          <p className="font-mono text-xs tabular-nums text-muted">
-            Expires {formatShortTimestamp(pool.settleTs)} &middot; Locks{" "}
-            <strong className="text-ink">
-              {formatCountdown(pool.lockTs, nowMs)}
-            </strong>{" "}
-            &middot; Settles{" "}
-            <strong className="text-ink">
-              {formatCountdown(pool.settleTs, nowMs)}
-            </strong>
+        <div className="space-y-1.5 border-b border-line pb-4">
+          <div className="flex flex-col gap-2 sm:flex-row sm:items-baseline sm:justify-between">
+            <h1 className="font-serif text-4xl font-normal tracking-tight text-ink">
+              {asset}
+            </h1>
+            <p className="font-mono text-xs tabular-nums text-muted">
+              Expires {formatShortTimestamp(pool.settleTs)} &middot; Locks{" "}
+              <strong className="text-ink">
+                {formatCountdown(pool.lockTs, nowMs)}
+              </strong>{" "}
+              &middot; Settles{" "}
+              <strong className="text-ink">
+                {formatCountdown(pool.settleTs, nowMs)}
+              </strong>
+            </p>
+          </div>
+          <p className="text-xs text-muted">
+            Entries lock prior to expiry to prevent last-second price sniping.
           </p>
         </div>
 
@@ -205,7 +210,7 @@ function PoolWorkspaceInner() {
               {liveMarkUsd !== null ? formatUsdNumber(liveMarkUsd) : "Loading..."}
             </p>
             <p className="mt-2 text-xs text-muted">
-              Live mark via Phoenix &middot; Settled by Pyth Oracle
+              Live mark via Pyth Oracle
               {signal.weightedMedianUsd !== null && (
                 <>
                   {" "}

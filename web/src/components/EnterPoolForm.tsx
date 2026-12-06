@@ -439,8 +439,10 @@ export function EnterPoolForm({
               {estimate && (
                 <>
                   <div className="flex items-center justify-between gap-2">
-                    <span className="text-muted">1.5x exact zone</span>
-                    <span className="font-mono font-semibold tabular-nums text-ink">
+                    <span className="text-muted">
+                      1.5x weight bonus (z &le; 0.25)
+                    </span>
+                    <span className="whitespace-nowrap font-mono font-semibold tabular-nums text-ink">
                       {formatUsdNumber(estimate.exactLow)} to{" "}
                       {formatUsdNumber(estimate.exactHigh)}
                     </span>

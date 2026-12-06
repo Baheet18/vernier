@@ -145,10 +145,11 @@ export default function MarketsPage() {
         <h1 className="font-serif text-4xl font-normal tracking-tight text-ink">
           Markets
         </h1>
-        <div className="flex flex-wrap items-center gap-3 font-mono text-xs tabular-nums text-muted">
+        <div className="flex flex-wrap items-center gap-x-2.5 gap-y-1 font-mono text-xs tabular-nums text-muted">
           {markUsd !== null && (
             <span>
-              SOL live <strong className="text-ink">{formatUsdNumber(markUsd)}</strong>
+              Live mark via Pyth Oracle{" "}
+              <strong className="text-ink">{formatUsdNumber(markUsd)}</strong>
             </span>
           )}
           <span>&middot;</span>

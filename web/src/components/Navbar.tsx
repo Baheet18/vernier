@@ -105,8 +105,8 @@ export function Navbar() {
             <button
               type="button"
               onClick={() => setMobileMenuOpen((v) => !v)}
-              className="rounded-full border border-line p-2 text-muted hover:bg-tint hover:text-ink md:hidden"
-              aria-label="Toggle navigation menu"
+              className="rounded-full border border-line p-2 text-muted hover:bg-tint hover:text-ink sm:hidden"
+              aria-label="Toggle wallet and network menu"
             >
               {mobileMenuOpen ? (
                 <X className="h-4 w-4" />
@@ -117,32 +117,39 @@ export function Navbar() {
           </div>
         </div>
 
+        {/* Always-visible compact navigation strip on mobile & small tablet viewports */}
+        <nav
+          className="flex items-center gap-6 border-t border-line/70 px-4 md:hidden"
+          aria-label="Mobile navigation"
+        >
+          {NAV_ITEMS.map((item) => {
+            const active = isNavActive(item.href);
+            return (
+              <Link
+                key={item.href}
+                href={item.href}
+                onClick={() => setMobileMenuOpen(false)}
+                className={`border-b-2 py-2.5 text-xs font-medium transition ${
+                  active
+                    ? "border-ink text-ink"
+                    : "border-transparent text-muted hover:text-ink"
+                }`}
+              >
+                {item.label}
+              </Link>
+            );
+          })}
+        </nav>
+
         {mobileMenuOpen && (
-          <div className="border-t border-line bg-canvas px-4 py-3 md:hidden">
-            <nav className="flex flex-col gap-1">
-              {NAV_ITEMS.map((item) => {
-                const active = isNavActive(item.href);
-                return (
-                  <Link
-                    key={item.href}
-                    href={item.href}
-                    onClick={() => setMobileMenuOpen(false)}
-                    className={`rounded-xl px-3 py-2 text-sm font-medium ${
-                      active ? "bg-tint text-ink" : "text-muted"
-                    }`}
-                  >
-                    {item.label}
-                  </Link>
-                );
-              })}
-            </nav>
-            <div className="mt-3 flex items-center justify-between border-t border-line pt-3 sm:hidden">
+          <div className="border-t border-line bg-canvas px-4 py-3 sm:hidden">
+            <div className="flex items-center justify-between gap-3">
               <WalletMultiButton />
               <a
                 href={explorerAccountUrl(PRECISION_POOLS_PROGRAM_ID)}
                 target="_blank"
                 rel="noreferrer"
-                className="inline-flex items-center gap-1 text-xs text-muted"
+                className="inline-flex items-center gap-1 text-xs text-muted hover:text-ink"
               >
                 Devnet program
                 <ExternalLink className="h-3 w-3" />

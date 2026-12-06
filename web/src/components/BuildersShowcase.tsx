@@ -36,6 +36,8 @@ interface PhoenixSuggestionResponse {
   error?: string;
 }
 
+const SAMPLE_DEMO_WALLET = "8NmHXaYFsbWDyKvtgWNg62q3vvfp1hAd5EFU7HT1pFve";
+
 export function BuildersShowcase() {
   const router = useRouter();
   const { connection } = useConnection();
@@ -49,6 +51,10 @@ export function BuildersShowcase() {
     useState<PhoenixSuggestionResponse | null>(null);
   const [loadingSuggestion, setLoadingSuggestion] = useState(true);
   const [traderInput, setTraderInput] = useState("");
+  const [lastQueriedTrader, setLastQueriedTrader] = useState<string | null>(
+    null,
+  );
+  const [samplePreviewActive, setSamplePreviewActive] = useState(false);
   const [lookupBusy, setLookupBusy] = useState(false);
   const [lookupError, setLookupError] = useState<string | null>(null);
 
@@ -118,8 +124,10 @@ export function BuildersShowcase() {
     e.preventDefault();
     setLookupError(null);
     setLookupBusy(true);
+    setSamplePreviewActive(false);
     try {
       const trimmed = traderInput.trim();
+      setLastQueriedTrader(trimmed || null);
       await fetchSuggestion(trimmed || undefined, true);
       setUserEditedTp(false);
     } catch (err) {
@@ -133,10 +141,72 @@ export function BuildersShowcase() {
     }
   }
 
+  function handleLoadSampleActiveTp() {
+    const baseMark = suggestion?.markPriceUsd ?? 67.1;
+    const sampleTarget = Number((baseMark * 1.075).toFixed(2));
+    setLookupError(null);
+    setTraderInput(SAMPLE_DEMO_WALLET);
+    setLastQueriedTrader(SAMPLE_DEMO_WALLET);
+    setSamplePreviewActive(true);
+    setTakeProfitInput(sampleTarget.toFixed(2));
+    setUserEditedTp(false);
+    setEmbedTab("phoenix");
+    setSuggestion({
+      symbol: suggestion?.symbol ?? "SOL",
+      marketPubkey: suggestion?.marketPubkey ?? "SOL-PERP",
+      markPriceUsd: baseMark,
+      takeProfit: {
+        symbol: "SOL",
+        subaccountIndex: 0,
+        takeProfitId: "sample-tp-409",
+        status: "Sample preview",
+        triggerPriceTicks: String(Math.round(sampleTarget * 100)),
+        triggerPriceUsd: sampleTarget,
+        executionPriceTicks: String(Math.round(sampleTarget * 100)),
+        side: "Sell",
+        source: "triggers",
+      },
+      suggestedTargetUsd: sampleTarget,
+      suggestedTargetPrice: String(Math.round(sampleTarget * 1e8)),
+      builderCode: "PHOENIX_PLUGIN",
+      reason:
+        "Sample active SOL-PERP take-profit loaded for demo preview. Click Add to Friday's precision pool to test the prefilled entry.",
+    });
+  }
+
+  async function handleResetToLiveLookup() {
+    setSamplePreviewActive(false);
+    setTraderInput("");
+    setLastQueriedTrader(null);
+    setLookupError(null);
+    setLookupBusy(true);
+    try {
+      await fetchSuggestion(undefined, true);
+      setUserEditedTp(false);
+    } catch (err) {
+      setLookupError(
+        err instanceof Error ? err.message : "Could not reach Phoenix API.",
+      );
+    } finally {
+      setLookupBusy(false);
+    }
+  }
+
   async function handleAddToPool() {
     setLaunchingPool(true);
     setLookupError(null);
     const parsedTp = Number(takeProfitInput);
+
+    if (samplePreviewActive && Number.isFinite(parsedTp) && parsedTp > 0) {
+      const qs = new URLSearchParams({
+        target: parsedTp.toFixed(2),
+        builderCode: "PHOENIX_PLUGIN",
+        source: "phoenix",
+      });
+      router.push(`/markets/${selectedPoolAddress}?${qs.toString()}`);
+      return;
+    }
+
     try {
       const fresh = await fetchSuggestion(
         traderInput.trim() || undefined,
@@ -559,21 +629,58 @@ export function BuildersShowcase() {
               </div>
 
               {suggestion.takeProfit ? (
-                <div className="mt-4 rounded-xl border border-emerald-200 bg-accent-light p-3 text-xs text-emerald-950">
-                  <div className="flex items-center gap-1.5 font-semibold">
-                    <CheckCircle2 className="h-3.5 w-3.5 text-accent" />
-                    Active Phoenix take-profit found
+                <div className="mt-4 rounded-xl border border-emerald-200 bg-accent-light p-3.5 text-xs text-emerald-950">
+                  <div className="flex items-center justify-between gap-2">
+                    <div className="flex items-center gap-1.5 font-semibold">
+                      <CheckCircle2 className="h-3.5 w-3.5 shrink-0 text-accent" />
+                      {samplePreviewActive
+                        ? "Sample active take-profit loaded"
+                        : "Active Phoenix take-profit found"}
+                    </div>
+                    {samplePreviewActive && (
+                      <button
+                        type="button"
+                        onClick={handleResetToLiveLookup}
+                        className="shrink-0 font-medium text-emerald-900 underline hover:text-ink"
+                      >
+                        Reset
+                      </button>
+                    )}
                   </div>
                   <p className="mt-1 font-mono text-[11px] text-emerald-900">
                     Trigger #{suggestion.takeProfit.takeProfitId || "active"} at{" "}
                     {formatUsdNumber(suggestion.takeProfit.triggerPriceUsd)} (
                     {suggestion.takeProfit.status})
                   </p>
+                  {samplePreviewActive && (
+                    <p className="mt-1.5 text-[11px] leading-relaxed text-emerald-900/90">
+                      Order ticket prefilled on the left. Click{" "}
+                      <strong>Add to Friday&apos;s precision pool</strong> to
+                      carry this target into the pool.
+                    </p>
+                  )}
                 </div>
               ) : (
-                <p className="mt-3 text-xs leading-relaxed text-muted">
-                  {suggestion.reason}
-                </p>
+                <div className="mt-4 rounded-xl border border-dashed border-[#D5D9E0] bg-canvas p-3.5 text-xs">
+                  <p className="font-semibold text-ink">
+                    {lastQueriedTrader
+                      ? "No active SOL-PERP take-profit found"
+                      : "No wallet take-profit loaded"}
+                  </p>
+                  <p className="mt-1 leading-relaxed text-muted">
+                    {lastQueriedTrader
+                      ? `Wallet ${shortenAddress(lastQueriedTrader, 5)} has no open Phoenix SOL take-profit trigger right now. Vernier falls back to the live mark.`
+                      : "Paste any Solana wallet with an open Phoenix SOL-PERP trigger, or preview the flow with a sample active wallet."}
+                  </p>
+                  <button
+                    type="button"
+                    onClick={handleLoadSampleActiveTp}
+                    className="mt-3 inline-flex items-center gap-1.5 rounded-full border border-[#D5D9E0] bg-tint px-3.5 py-1.5 text-xs font-medium text-ink transition hover:border-ink/40 hover:bg-canvas"
+                  >
+                    Load sample active TP
+                    <ArrowRight className="h-3 w-3" />
+                  </button>
+                </div>
               )}
             </div>
           )}

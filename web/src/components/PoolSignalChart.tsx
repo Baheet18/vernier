@@ -245,7 +245,7 @@ export function PoolSignalChart({
           strokeDasharray={chart.hasEntries ? undefined : "5 5"}
         />
 
-        {/* Symmetrical 1.5x exact zone */}
+        {/* Symmetrical 1.5x weight bonus band (z <= 0.25) */}
         {exactZone && (
           <>
             <rect
@@ -256,14 +256,14 @@ export function PoolSignalChart({
               fill="url(#poolExactGrad)"
             />
             <text
-              x={(exactZone.leftX + exactZone.rightX) / 2}
+              x={Math.max(110, Math.min(610, (exactZone.leftX + exactZone.rightX) / 2))}
               y={23}
               textAnchor="middle"
               fill="#047857"
-              fontSize="11.5"
+              fontSize="11"
               fontWeight="600"
             >
-              1.5x exact zone
+              1.5x weight bonus (z &le; 0.25)
             </text>
           </>
         )}

@@ -178,14 +178,16 @@ export default function HomePage() {
               Open
             </span>
           </div>
-          <div className="font-mono tabular-nums text-muted">
+          <div className="whitespace-nowrap font-mono tabular-nums text-muted">
             Live <strong className="text-ink">{formatUsdNumber(live)}</strong>
             {featuredPool && (
               <>
                 {" "}
                 &middot; Pot{" "}
                 <strong className="text-ink">
-                  {formatTestUsdc(featuredPool.totalStake)} test USDC
+                  {formatTestUsdc(featuredPool.totalStake)}{" "}
+                  <span className="sm:hidden">tUSDC</span>
+                  <span className="hidden sm:inline">test USDC</span>
                 </strong>
               </>
             )}
@@ -208,7 +210,7 @@ export default function HomePage() {
             <path d={areaPath} fill="url(#heroCurveGrad)" />
             <path d={curvePath} fill="none" stroke="#64748B" strokeWidth="1.75" />
 
-            {/* Symmetrical 1.5x exact zone */}
+            {/* Symmetrical 1.5x weight bonus band (z <= 0.25) */}
             <rect
               x={zoneLeftX}
               y={26}
@@ -217,14 +219,14 @@ export default function HomePage() {
               fill="url(#heroZoneGrad)"
             />
             <text
-              x={(zoneLeftX + zoneRightX) / 2}
+              x={Math.max(110, Math.min(610, (zoneLeftX + zoneRightX) / 2))}
               y={19}
               textAnchor="middle"
               fill="#047857"
-              fontSize="11.5"
+              fontSize="11"
               fontWeight="600"
             >
-              1.5x exact zone
+              1.5x weight bonus (z &le; 0.25)
             </text>
 
             {/* Live mark dashed amber line */}
