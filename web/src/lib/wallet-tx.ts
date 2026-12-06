@@ -253,13 +253,13 @@ export async function enterPoolWithWallet(
   const tokenInfo = await connection.getAccountInfo(userToken, "confirmed");
   if (!tokenInfo) {
     throw new Error(
-      "You do not have a test USDC token account for this pool yet. Use the test USDC faucet first.",
+      "You do not have a USD token account for this pool yet. Use the Faucet first.",
     );
   }
   const bal = await connection.getTokenAccountBalance(userToken, "confirmed");
   if (BigInt(bal.value.amount) < args.stake) {
     throw new Error(
-      "Not enough test USDC in your wallet for this stake. Mint more from the faucet first.",
+      "Not enough USD in your wallet for this stake. Mint more from the Faucet first.",
     );
   }
 

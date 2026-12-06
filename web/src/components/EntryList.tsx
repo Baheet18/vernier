@@ -68,7 +68,7 @@ export function EntryList({ pool, entries }: EntryListProps) {
       {tab === "rules" ? (
         <div className="space-y-3 py-5 text-sm leading-relaxed text-muted">
           <p className="text-ink font-medium">
-            Closer earns more. 100% of staked test USDC is paid back to entrants.
+            Closer earns more. 100% of staked USD is paid back to entrants.
           </p>
           <ul className="space-y-2 text-xs">
             <li>
@@ -152,7 +152,7 @@ export function EntryList({ pool, entries }: EntryListProps) {
                       {formatUsdFrom1e8(entry.targetPrice)}
                     </td>
                     <td className="py-3.5 pr-4 tabular-nums text-ink/80">
-                      {formatTestUsdc(entry.stake)} test USDC
+                      {formatTestUsdc(entry.stake)} USD
                     </td>
                     {showSettlementCols && (
                       <>
@@ -176,7 +176,7 @@ export function EntryList({ pool, entries }: EntryListProps) {
                         </td>
                         <td className="py-3.5 pr-4 font-semibold tabular-nums text-accent">
                           {metrics
-                            ? `${formatTestUsdc(metrics.payoutBaseUnits)} test USDC`
+                            ? `${formatTestUsdc(metrics.payoutBaseUnits)} USD`
                             : "..."}
                         </td>
                         <td className="py-3.5 pr-4 font-sans text-xs">

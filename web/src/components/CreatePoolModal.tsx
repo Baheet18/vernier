@@ -86,7 +86,7 @@ export function CreatePoolModal({
               Open a test SOL pool on devnet
             </h2>
             <p className="mt-0.5 text-xs text-muted">
-              Mints 1,000 demo test USDC to your wallet and opens a new pool in
+              Mints 1,000 devnet demo USD to your wallet and opens a new pool in
               one transaction.
             </p>
           </div>
@@ -154,7 +154,7 @@ export function CreatePoolModal({
             <div className="rounded-xl border border-amber-200 bg-warm-light p-3 text-xs text-amber-950">
               <p className="font-medium">You need at least 0.01 devnet SOL</p>
               <p className="mt-1 leading-relaxed">
-                Creating a pool and a test USDC mint uses roughly 0.008 SOL in
+                Creating a pool and a demo USD mint uses roughly 0.008 SOL in
                 Solana devnet account rent. Make sure your wallet is set to
                 Devnet, then request free devnet SOL.
               </p>
@@ -200,7 +200,7 @@ export function CreatePoolModal({
             ) : wallet.publicKey ? (
               <>
                 <Plus className="h-4 w-4" />
-                Initialise pool &amp; mint 1,000 test USDC
+                Initialise pool &amp; mint 1,000 USD
               </>
             ) : (
               "Connect wallet to open a pool"

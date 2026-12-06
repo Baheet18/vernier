@@ -172,7 +172,7 @@ export function SettlementPanel({
                 <div>
                   <p className="text-muted">Your payout</p>
                   <p className="mt-0.5 font-mono text-sm font-semibold tabular-nums text-accent">
-                    {formatTestUsdc(myMetrics.payoutBaseUnits)} test USDC
+                    {formatTestUsdc(myMetrics.payoutBaseUnits)} USD
                   </p>
                 </div>
                 {myMetrics.inExactBand && (
@@ -221,7 +221,7 @@ export function SettlementPanel({
               </h2>
               <p className="mt-1 text-xs leading-relaxed text-muted">
                 No Pyth Oracle print landed inside the 30 second settlement
-                window. Every wallet receives its full test USDC stake back.
+                window. Every wallet receives its full USD stake back.
               </p>
             </div>
           </div>
@@ -231,7 +231,7 @@ export function SettlementPanel({
               <div className="text-sm">
                 <span className="text-muted">Refundable stake: </span>
                 <strong className="font-mono text-ink">
-                  {formatTestUsdc(myEntry.stake)} test USDC
+                  {formatTestUsdc(myEntry.stake)} USD
                 </strong>
               </div>
               {myEntry.isClaimed ? (

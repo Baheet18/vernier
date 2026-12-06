@@ -76,7 +76,7 @@ export async function POST(request: NextRequest) {
     mint = new PublicKey(body.mint || DEFAULT_TEST_USDC_MINT);
   } catch {
     return NextResponse.json(
-      { error: "Invalid wallet or test USDC mint address." },
+      { error: "Invalid wallet or demo USD mint address." },
       { status: 400 },
     );
   }
@@ -104,8 +104,8 @@ export async function POST(request: NextRequest) {
   if (!authority) {
     return NextResponse.json(
       {
-        error: "Test USDC faucet keypair is not configured on this deployment yet.",
-        hint: "Set FAUCET_AUTHORITY_KEYPAIR in Vercel environment variables, or click 'Open demo pool' on the Pools page to create a pool with 1,000 test USDC minted directly to your wallet.",
+        error: "Demo USD faucet keypair is not configured on this deployment yet.",
+        hint: "Set FAUCET_AUTHORITY_KEYPAIR in Vercel environment variables, or click '+ New pool' on Markets to create a pool with 1,000 demo USD minted directly to your wallet.",
       },
       { status: 503 },
     );
@@ -124,7 +124,7 @@ export async function POST(request: NextRequest) {
       return NextResponse.json(
         {
           error:
-            "This deployment's faucet authority cannot mint tokens for this pool's test USDC mint.",
+            "This deployment's faucet authority cannot mint tokens for this pool's USD mint.",
           hint: `Faucet authority is ${authority.publicKey.toBase58().slice(0, 6)}..., while this pool mint is controlled by ${mintInfo.mintAuthority ? `${mintInfo.mintAuthority.toBase58().slice(0, 6)}...` : "no authority"}.`,
         },
         { status: 400 },
@@ -207,7 +207,7 @@ export async function POST(request: NextRequest) {
         error:
           error instanceof Error
             ? error.message
-            : "Could not mint test USDC on Solana devnet.",
+            : "Could not mint demo USD on Solana devnet.",
       },
       { status: 500 },
     );

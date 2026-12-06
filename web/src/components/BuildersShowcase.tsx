@@ -540,7 +540,7 @@ const url = buildEmbedUrl({
                       >
                         {getPoolKindLabel(p)} ({shortenAddress(p.address.toBase58(), 5)})
                         {" · "}Expires {formatShortTimestamp(p.settleTs)}
-                        {" · "}Pot {formatTestUsdc(p.totalStake)} test USDC
+                        {" · "}Pot {formatTestUsdc(p.totalStake)} USD
                       </option>
                     ))}
                   </select>

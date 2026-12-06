@@ -200,8 +200,8 @@ export function Navbar() {
                 Connect a Solana Devnet wallet first
               </p>
               <p className="mt-1 leading-relaxed text-muted">
-                Connect Phantom or Solflare on Solana Devnet to mint demo test
-                USDC. If your wallet has 0 SOL for gas, grab free Devnet SOL
+                Connect Phantom or Solflare on Solana Devnet to mint devnet demo
+                USD. If your wallet has 0 SOL for gas, grab free Devnet SOL
                 first.
               </p>
               <div className="mt-3 flex flex-wrap items-center gap-2.5">

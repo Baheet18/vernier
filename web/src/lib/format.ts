@@ -14,7 +14,7 @@ export function formatTestUsdc(baseUnits: bigint, decimals = 2): string {
 export function parseTestUsdcToBaseUnits(input: string): bigint {
   const trimmed = input.trim();
   if (!/^\d+(\.\d{1,6})?$/.test(trimmed)) {
-    throw new Error("Enter a valid positive test USDC amount (up to 6 decimals).");
+    throw new Error("Enter a valid positive USD amount (up to 6 decimals).");
   }
   const [whole, frac = ""] = trimmed.split(".");
   const padded = `${frac}000000`.slice(0, 6);

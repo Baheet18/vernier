@@ -246,7 +246,7 @@ export function EnterPoolForm({
               </a>
             </div>
             <div className="flex items-center justify-between border-b border-[#F3F4F6] pb-2.5">
-              <span className="text-muted">Test USDC mint</span>
+              <span className="text-muted">USD token mint</span>
               <a
                 href={explorerAccountUrl(pool.usdcMint)}
                 target="_blank"
@@ -301,7 +301,7 @@ export function EnterPoolForm({
               </strong>{" "}
               with{" "}
               <strong className="font-mono">
-                {formatTestUsdc(existingEntry.stake)} test USDC
+                {formatTestUsdc(existingEntry.stake)} USD
               </strong>{" "}
               staked ({existingEntry.builderCode || "DIRECT"}).
             </p>
@@ -394,7 +394,7 @@ export function EnterPoolForm({
                 htmlFor="stake-amount"
                 className="text-sm font-medium text-ink/80"
               >
-                Stake (test USDC)
+                Stake (USD)
               </label>
               <input
                 id="stake-amount"
@@ -411,15 +411,15 @@ export function EnterPoolForm({
             <div className="-mt-1 flex items-center justify-between text-xs">
               <span className="font-mono text-muted">
                 {publicKey && balanceUsdc !== null
-                  ? `Bal: ${formatTestUsdc(balanceUsdc)} test USDC`
-                  : "Demo test USDC"}
+                  ? `Bal: ${formatTestUsdc(balanceUsdc)} USD`
+                  : "Devnet demo USD"}
               </span>
               <button
                 type="button"
                 onClick={() => setFaucetOpen(true)}
                 className="font-medium text-royal hover:underline"
               >
-                Mint test USDC
+                Mint USD
               </button>
             </div>
 
@@ -456,7 +456,7 @@ export function EnterPoolForm({
                   <div className="flex items-center justify-between gap-2">
                     <span className="text-muted">Est. payout if exact</span>
                     <span className="font-mono font-semibold tabular-nums text-accent">
-                      {formatTestUsdc(estimate.estPayout)} test USDC (
+                      {formatTestUsdc(estimate.estPayout)} USD (
                       {estimate.mult.toFixed(1)}x)
                     </span>
                   </div>
@@ -486,7 +486,7 @@ export function EnterPoolForm({
                   Confirming on devnet...
                 </>
               ) : publicKey ? (
-                `Stake ${stakeInput || "0"} test USDC`
+                `Stake ${stakeInput || "0"} USD`
               ) : (
                 "Connect wallet to enter"
               )}

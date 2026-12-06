@@ -107,7 +107,7 @@ export function FaucetModal({
 
       if (data.signature) {
         setTxSig(data.signature);
-        setMessage(`Minted ${data.amountFormatted || "100.00"} test USDC to your wallet.`);
+        setMessage(`Minted ${data.amountFormatted || "100.00"} USD to your wallet.`);
         await loadBalances();
         onMinted?.();
         return;
@@ -128,12 +128,12 @@ export function FaucetModal({
           sig = await sendTransaction!(tx, connection);
         }
         setTxSig(sig);
-        setMessage(`Minted ${data.amountFormatted || "100.00"} test USDC to your wallet.`);
+        setMessage(`Minted ${data.amountFormatted || "100.00"} USD to your wallet.`);
         await loadBalances();
         onMinted?.();
       }
     } catch (err) {
-      setError(err instanceof Error ? err.message : "Could not mint test USDC.");
+      setError(err instanceof Error ? err.message : "Could not mint demo USD.");
     } finally {
       setMinting(false);
     }
@@ -154,7 +154,7 @@ export function FaucetModal({
             </div>
             <div>
               <h2 id="faucet-title" className="text-base font-semibold text-ink">
-                Test USDC Faucet
+                Demo USD Faucet
               </h2>
               <p className="text-xs text-muted">Solana devnet demo token only</p>
             </div>
@@ -179,9 +179,9 @@ export function FaucetModal({
                     Connect a Solana Devnet wallet first
                   </p>
                   <p className="mt-1 leading-relaxed text-amber-900">
-                    Connect Phantom or Solflare on Solana Devnet to mint demo
-                    test USDC. If your SOL balance is 0, grab free Devnet SOL
-                    for gas below.
+                    Connect Phantom or Solflare on Solana Devnet to mint devnet
+                    demo USD. If your SOL balance is 0, grab free Devnet SOL for
+                    gas below.
                   </p>
                   <button
                     type="button"
@@ -224,7 +224,7 @@ export function FaucetModal({
               </span>
             </div>
             <div className="mt-2 flex items-center justify-between">
-              <span className="text-muted">Test USDC mint</span>
+              <span className="text-muted">USD token mint</span>
               <a
                 href={explorerAccountUrl(mintAddress)}
                 target="_blank"
@@ -239,12 +239,12 @@ export function FaucetModal({
               <div className="mt-3 grid grid-cols-2 gap-2 border-t border-line pt-3">
                 <div>
                   <p className="text-[11px] uppercase tracking-wide text-muted">
-                    Test USDC balance
+                    USD balance
                   </p>
                   <p className="mt-0.5 font-mono text-sm font-semibold tabular-nums text-ink">
                     {loadingBalances || usdcBalance === null
                       ? "..."
-                      : `${formatTestUsdc(usdcBalance)} test USDC`}
+                      : `${formatTestUsdc(usdcBalance)} USD`}
                   </p>
                 </div>
                 <div>
@@ -270,12 +270,12 @@ export function FaucetModal({
             {minting ? (
               <>
                 <Loader2 className="h-4 w-4 animate-spin" />
-                Minting 100 test USDC...
+                Minting 100 USD...
               </>
             ) : (
               <>
                 <Coins className="h-4 w-4" />
-                Mint 100 test USDC
+                Mint 100 USD
               </>
             )}
           </button>
@@ -328,8 +328,8 @@ export function FaucetModal({
                   <ExternalLink className="h-3 w-3" />
                 </a>
                 <p className="text-[11px] text-muted">
-                  Test USDC is a 6-decimal SPL token created for this devnet demo. It
-                  is not Circle USDC and has no cash value.
+                  Devnet demo USD is a 6-decimal SPL token created for this
+                  devnet demo. It is not Circle USDC and has no cash value.
                 </p>
               </div>
             </div>

@@ -370,7 +370,7 @@ const ANCHOR_ERROR_MESSAGES: Record<number, string> = {
   6026: "Only the wallet that entered can claim.",
   6028: "Refunds are not open yet. Wait five minutes past settlement.",
   6029: "Refunds are already open for this pool.",
-  6032: "Your test USDC token account does not match this pool's mint.",
+  6032: "Your USD token account does not match this pool's mint.",
 };
 
 export function formatProtocolError(error: unknown): string {
@@ -388,7 +388,7 @@ export function formatProtocolError(error: unknown): string {
     return `Transaction did not confirm in time (${text.slice(0, 90)}). Ensure your wallet is on Solana Devnet and retry.`;
   }
   if (/Attempt to debit an account|insufficient funds|insufficient lamports|0x1\b/i.test(text)) {
-    return "Insufficient devnet SOL or test USDC balance. Switch your wallet to Solana Devnet and top up at faucet.solana.com.";
+    return "Insufficient devnet SOL or USD balance. Switch your wallet to Solana Devnet and top up at faucet.solana.com.";
   }
   const hexMatch = text.match(/custom program error:\s*0x([0-9a-fA-F]+)/);
   if (hexMatch) {

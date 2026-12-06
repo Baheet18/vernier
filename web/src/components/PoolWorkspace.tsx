@@ -234,7 +234,7 @@ function PoolWorkspaceInner() {
             <span>
               Pot{" "}
               <strong className="text-ink">
-                {formatTestUsdc(pool.totalStake)} test USDC
+                {formatTestUsdc(pool.totalStake)} USD
               </strong>
             </span>
             <span>

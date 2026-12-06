@@ -218,9 +218,7 @@ export default function HomePage() {
                 {" "}
                 &middot; Pot{" "}
                 <strong className="text-ink">
-                  {formatTestUsdc(featuredPool.totalStake)}{" "}
-                  <span className="sm:hidden">tUSDC</span>
-                  <span className="hidden sm:inline">test USDC</span>
+                  {formatTestUsdc(featuredPool.totalStake)} USD
                 </strong>
               </>
             )}
@@ -420,7 +418,7 @@ export default function HomePage() {
 
               <div className="mt-4 flex items-center justify-between gap-2 border-t border-line pt-3 font-mono text-xs tabular-nums text-muted">
                 <span>
-                  {formatTestUsdc(openFastDemoPool.totalStake)} test USDC &middot;
+                  {formatTestUsdc(openFastDemoPool.totalStake)} USD &middot;
                   Locks {formatCountdown(openFastDemoPool.lockTs, nowMs)}
                 </span>
                 <ArrowRight className="h-3.5 w-3.5 shrink-0 text-muted transition group-hover:translate-x-0.5 group-hover:text-ink" />
@@ -522,7 +520,7 @@ export default function HomePage() {
 
               <div className="mt-4 flex items-center justify-between gap-2 border-t border-line pt-3 font-mono text-xs tabular-nums text-muted">
                 <span>
-                  {formatTestUsdc(openWeeklyPool.totalStake)} test USDC &middot;
+                  {formatTestUsdc(openWeeklyPool.totalStake)} USD &middot;
                   Locks {formatCountdown(openWeeklyPool.lockTs, nowMs)}
                 </span>
                 <ArrowRight className="h-3.5 w-3.5 shrink-0 text-muted transition group-hover:translate-x-0.5 group-hover:text-ink" />

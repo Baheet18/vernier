@@ -66,12 +66,12 @@ export default function RootLayout({ children }: { children: ReactNode }) {
             <div className="mx-auto flex max-w-[1180px] flex-col gap-3 px-4 py-7 text-xs text-muted sm:flex-row sm:items-center sm:justify-between sm:px-6">
               <div>
                 <p className="font-medium text-ink">
-                  Vernier (Solana Devnet only)
+                  Vernier (Solana Devnet only) &middot; All pools use devnet
+                  demo USD
                 </p>
                 <p className="mt-0.5">
-                  All pools use demo test USDC. Closer earns more &middot;
-                  Settled deterministically via Pyth Network price feeds at
-                  expiry.
+                  Closer earns more &middot; Settled deterministically via Pyth
+                  Network price feeds at expiry.
                 </p>
               </div>
               <div className="flex flex-wrap items-center gap-5">

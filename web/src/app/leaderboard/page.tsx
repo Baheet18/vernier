@@ -203,7 +203,7 @@ export default function LeaderboardPage() {
             <p className="font-serif text-2xl font-normal tabular-nums text-ink">
               {loading ? "..." : formatTestUsdc(settledVolume, 0)}
             </p>
-            <p className="text-xs text-muted">test USDC settled</p>
+            <p className="text-xs text-muted">USD settled</p>
           </div>
         </div>
       </div>
@@ -360,7 +360,7 @@ export default function LeaderboardPage() {
                         {row.settledPools}
                       </td>
                       <td className="px-6 py-4 text-right font-semibold tabular-nums text-ink">
-                        {formatTestUsdc(row.totalPayout)} test USDC
+                        {formatTestUsdc(row.totalPayout)} USD
                       </td>
                     </tr>
                   );
@@ -417,7 +417,7 @@ export default function LeaderboardPage() {
                       {formatUsdFrom1e8(entry.targetPrice)}
                     </td>
                     <td className="px-4 py-3.5 tabular-nums text-ink/80">
-                      {formatTestUsdc(entry.stake)} test USDC
+                      {formatTestUsdc(entry.stake)} USD
                     </td>
                     <td className="px-6 py-3.5 text-right">
                       <span
