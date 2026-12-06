@@ -98,15 +98,15 @@ export class PrecisionPoolClient {
   ) {}
 
   poolAddress(poolId: bigint): PublicKey {
-    return poolPda(poolId);
+    return poolPda(poolId, this.programId);
   }
 
   vaultAddress(pool: PublicKey): PublicKey {
-    return vaultPda(pool);
+    return vaultPda(pool, this.programId);
   }
 
   entryAddress(pool: PublicKey, user: PublicKey): PublicKey {
-    return entryPda(pool, user);
+    return entryPda(pool, user, this.programId);
   }
 
   initializePoolIx(authority: PublicKey, usdcMint: PublicKey, args: InitializePoolArgs): TransactionInstruction {
@@ -330,5 +330,5 @@ function dedupeSigners(signers: Signer[]): Signer[] {
 
 function isAlreadyInUse(error: unknown): boolean {
   const text = error instanceof Error ? error.message : String(error);
-  return /already in use|already been processed|0x0|already initialized/i.test(text) && /already in use|already initialized/i.test(text);
+  return /already in use|already initialized|custom program error:\s*0x0\b/i.test(text);
 }

@@ -25,6 +25,7 @@ interface EnterPoolFormProps {
   liveMarkUsd: number | null;
   targetInput: string;
   onTargetInputChange: (val: string) => void;
+  prefillStake?: string;
   prefillBuilderCode?: string;
   fromPhoenix?: boolean;
   onEntered: () => void;
@@ -36,6 +37,7 @@ export function EnterPoolForm({
   liveMarkUsd,
   targetInput,
   onTargetInputChange,
+  prefillStake,
   prefillBuilderCode,
   fromPhoenix = false,
   onEntered,
@@ -45,7 +47,11 @@ export function EnterPoolForm({
   const { publicKey } = wallet;
 
   const [tab, setTab] = useState<"enter" | "info">("enter");
-  const [stakeInput, setStakeInput] = useState("10");
+  const [stakeInput, setStakeInput] = useState(
+    prefillStake && /^\d+(\.\d+)?$/.test(prefillStake.trim())
+      ? prefillStake.trim()
+      : "10",
+  );
   const [builderCode, setBuilderCode] = useState(
     prefillBuilderCode?.trim().slice(0, 16) || "DIRECT",
   );

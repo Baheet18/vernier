@@ -48,9 +48,10 @@ export interface PoolEntrySuggestion {
   marketPubkey: string;
   markPriceUsd: number;
   takeProfit: TakeProfitTrigger | null;
+  takeProfits: TakeProfitTrigger[];
   suggestedTargetPrice: bigint;
   suggestedTargetUsd: number;
-  builderCode: "PHOENIX_PLUGIN";
+  builderCode: string;
   reason: string;
 }
 
@@ -114,25 +115,32 @@ export function parseTakeProfits(state: unknown, market: PhoenixMarket): TakePro
   return found.filter((trigger) => !TERMINAL.has(trigger.status.toLowerCase()));
 }
 
-export async function suggestPoolEntry(trader?: string, baseUrl = PHOENIX_API): Promise<PoolEntrySuggestion> {
+export async function suggestPoolEntry(
+  trader?: string,
+  baseUrl = PHOENIX_API,
+  builderCode = "PHOENIX_PLUGIN",
+): Promise<PoolEntrySuggestion> {
   const markets = await getJson(`${baseUrl}/v1/view/exchange/markets`);
   if (!Array.isArray(markets)) throw new Error("Phoenix markets response was not a list");
   const market = resolveSolMarket(markets);
   const mark = parseMarkPrice(await getJson(`${baseUrl}/v1/market/${encodeURIComponent(market.symbol)}/mark-price`));
-  let takeProfit: TakeProfitTrigger | null = null;
+  let takeProfits: TakeProfitTrigger[] = [];
   if (trader) {
     const state = await getJson(`${baseUrl}/v1/trader/state/${trader}`);
-    takeProfit = parseTakeProfits(state, market)[0] ?? null;
+    takeProfits = parseTakeProfits(state, market);
   }
+  const takeProfit = takeProfits[0] ?? null;
   const suggestedTargetUsd = takeProfit?.triggerPriceUsd ?? mark.priceUsd;
+  const resolvedBuilderCode = builderCode.trim().slice(0, 16) || "PHOENIX_PLUGIN";
   return {
     symbol: market.symbol,
     marketPubkey: market.marketPubkey,
     markPriceUsd: mark.priceUsd,
     takeProfit,
+    takeProfits,
     suggestedTargetUsd,
     suggestedTargetPrice: usdToPrice1e8FromNumber(suggestedTargetUsd),
-    builderCode: "PHOENIX_PLUGIN",
+    builderCode: resolvedBuilderCode,
     reason: takeProfit
       ? `Active ${market.symbol} take-profit ${takeProfit.takeProfitId} at ${takeProfit.triggerPriceUsd} USD`
       : `No active ${market.symbol} take-profit. Suggested target is the mark, ${mark.priceUsd} USD`,

@@ -3,7 +3,8 @@
 import { useRouter } from "next/navigation";
 import { useCallback, useEffect, useMemo, useState } from "react";
 import { useConnection } from "@solana/wallet-adapter-react";
-import { ArrowRight, CheckCircle2, Loader2 } from "lucide-react";
+import { ArrowRight, Check, CheckCircle2, Copy, Loader2 } from "lucide-react";
+import { buildEmbedUrl } from "@sdk/builder.ts";
 import type { PoolAccount } from "@sdk/client.ts";
 import { FEATURED_POOL_ADDRESS } from "@/lib/config";
 import {
@@ -14,24 +15,27 @@ import {
 } from "@/lib/format";
 import { fetchAllPools, getPoolKindLabel, getPoolPhase } from "@/lib/pools";
 
+interface SerializedTrigger {
+  symbol: string;
+  subaccountIndex: number;
+  takeProfitId: string;
+  status: string;
+  triggerPriceTicks: string;
+  triggerPriceUsd: number;
+  executionPriceTicks: string;
+  side: string | null;
+  source: "triggers" | "position";
+}
+
 interface PhoenixSuggestionResponse {
   symbol: string;
   marketPubkey: string;
   markPriceUsd: number;
-  takeProfit: {
-    symbol: string;
-    subaccountIndex: number;
-    takeProfitId: string;
-    status: string;
-    triggerPriceTicks: string;
-    triggerPriceUsd: number;
-    executionPriceTicks: string;
-    side: string | null;
-    source: "triggers" | "position";
-  } | null;
+  takeProfit: SerializedTrigger | null;
+  takeProfits?: SerializedTrigger[];
   suggestedTargetUsd: number;
   suggestedTargetPrice: string;
-  builderCode: "PHOENIX_PLUGIN";
+  builderCode: string;
   reason: string;
   error?: string;
 }
@@ -43,6 +47,8 @@ export function BuildersShowcase() {
   const { connection } = useConnection();
 
   const [embedTab, setEmbedTab] = useState<"phoenix" | "research">("phoenix");
+  const [sdkTab, setSdkTab] = useState<"tx" | "embed">("tx");
+  const [copiedSnippet, setCopiedSnippet] = useState(false);
   const [pools, setPools] = useState<PoolAccount[]>([]);
   const [selectedPoolAddress, setSelectedPoolAddress] = useState<string>(
     FEATURED_POOL_ADDRESS,
@@ -88,8 +94,8 @@ export function BuildersShowcase() {
   const fetchSuggestion = useCallback(
     async (trader?: string, forceUpdateTp = false) => {
       const url = trader
-        ? `/api/phoenix/suggest?trader=${encodeURIComponent(trader)}`
-        : "/api/phoenix/suggest";
+        ? `/api/phoenix?trader=${encodeURIComponent(trader)}`
+        : "/api/phoenix";
       const res = await fetch(url);
       const data = (await res.json()) as PhoenixSuggestionResponse;
       if (!res.ok) {
@@ -166,6 +172,19 @@ export function BuildersShowcase() {
         side: "Sell",
         source: "triggers",
       },
+      takeProfits: [
+        {
+          symbol: "SOL",
+          subaccountIndex: 0,
+          takeProfitId: "sample-tp-409",
+          status: "Sample preview",
+          triggerPriceTicks: String(Math.round(sampleTarget * 100)),
+          triggerPriceUsd: sampleTarget,
+          executionPriceTicks: String(Math.round(sampleTarget * 100)),
+          side: "Sell",
+          source: "triggers",
+        },
+      ],
       suggestedTargetUsd: sampleTarget,
       suggestedTargetPrice: String(Math.round(sampleTarget * 1e8)),
       builderCode: "PHOENIX_PLUGIN",
@@ -198,12 +217,15 @@ export function BuildersShowcase() {
     const parsedTp = Number(takeProfitInput);
 
     if (samplePreviewActive && Number.isFinite(parsedTp) && parsedTp > 0) {
-      const qs = new URLSearchParams({
-        target: parsedTp.toFixed(2),
-        builderCode: "PHOENIX_PLUGIN",
-        source: "phoenix",
-      });
-      router.push(`/markets/${selectedPoolAddress}?${qs.toString()}`);
+      router.push(
+        buildEmbedUrl({
+          baseUrl: "",
+          pool: selectedPoolAddress,
+          targetUsd: parsedTp,
+          builderCode: "PHOENIX_PLUGIN",
+          source: "phoenix",
+        }),
+      );
       return;
     }
 
@@ -219,20 +241,26 @@ export function BuildersShowcase() {
             ? parsedTp
             : fresh.suggestedTargetUsd;
 
-      const qs = new URLSearchParams({
-        target: chosenTarget.toFixed(2),
-        builderCode: fresh.builderCode,
-        source: "phoenix",
-      });
-      router.push(`/markets/${selectedPoolAddress}?${qs.toString()}`);
+      router.push(
+        buildEmbedUrl({
+          baseUrl: "",
+          pool: selectedPoolAddress,
+          targetUsd: chosenTarget,
+          builderCode: fresh.builderCode,
+          source: "phoenix",
+        }),
+      );
     } catch (err) {
       if (Number.isFinite(parsedTp) && parsedTp > 0) {
-        const qs = new URLSearchParams({
-          target: parsedTp.toFixed(2),
-          builderCode: "PHOENIX_PLUGIN",
-          source: "phoenix",
-        });
-        router.push(`/markets/${selectedPoolAddress}?${qs.toString()}`);
+        router.push(
+          buildEmbedUrl({
+            baseUrl: "",
+            pool: selectedPoolAddress,
+            targetUsd: parsedTp,
+            builderCode: "PHOENIX_PLUGIN",
+            source: "phoenix",
+          }),
+        );
         return;
       }
       setLookupError(
@@ -245,11 +273,15 @@ export function BuildersShowcase() {
   }
 
   function handleResearchEmbedEnter(targetUsd: number) {
-    const qs = new URLSearchParams({
-      target: targetUsd.toFixed(2),
-      builderCode: "RESEARCH_FEED",
-    });
-    router.push(`/markets/${selectedPoolAddress}?${qs.toString()}`);
+    router.push(
+      buildEmbedUrl({
+        baseUrl: "",
+        pool: selectedPoolAddress,
+        targetUsd,
+        stakeUsdc: 25,
+        builderCode: "RESEARCH_FEED",
+      }),
+    );
   }
 
   const markUsd = suggestion?.markPriceUsd ?? null;
@@ -274,6 +306,53 @@ export function BuildersShowcase() {
   }, [pools]);
 
   const researchTarget = markUsd ? Number((markUsd * 1.08).toFixed(2)) : 74.0;
+  const displayTarget =
+    Number.isFinite(Number(takeProfitInput)) && Number(takeProfitInput) > 0
+      ? Number(takeProfitInput).toFixed(2)
+      : researchTarget.toFixed(2);
+
+  const txSnippet = `import { Connection, Transaction } from "@solana/web3.js";
+import { prepareBuilderEntry, suggestPoolEntry } from "@vernier/sdk";
+
+const suggestion = await suggestPoolEntry(traderWallet, undefined, "PHOENIX_PLUGIN");
+const { instruction, simulation } = await prepareBuilderEntry({
+  connection: new Connection("https://api.devnet.solana.com"),
+  pool: "${selectedPoolAddress}",
+  userWallet: traderWallet,
+  targetUsd: suggestion.suggestedTargetUsd, // ${displayTarget}
+  stakeUsdc: 25,
+  builderCode: suggestion.builderCode,
+});
+// Ready-to-sign tx + local payout simulation (multiplier, exact zone)
+const tx = new Transaction().add(instruction);`;
+
+  const embedSnippet = `import { buildEmbedUrl } from "@vernier/sdk";
+
+const url = buildEmbedUrl({
+  baseUrl: "https://vernier-solana.vercel.app",
+  pool: "${selectedPoolAddress}",
+  targetUsd: ${displayTarget},
+  stakeUsdc: 25,
+  builderCode: "RESEARCH_FEED",
+});
+// -> ${buildEmbedUrl({
+    pool: selectedPoolAddress,
+    targetUsd: displayTarget,
+    stakeUsdc: 25,
+    builderCode: "RESEARCH_FEED",
+  })}`;
+
+  const activeSnippet = sdkTab === "tx" ? txSnippet : embedSnippet;
+
+  async function handleCopySnippet() {
+    try {
+      await navigator.clipboard.writeText(activeSnippet);
+      setCopiedSnippet(true);
+      setTimeout(() => setCopiedSnippet(false), 2000);
+    } catch {
+      // Clipboard API may be unavailable in non-secure contexts
+    }
+  }
 
   return (
     <div className="space-y-8">
@@ -651,6 +730,9 @@ export function BuildersShowcase() {
                     Trigger #{suggestion.takeProfit.takeProfitId || "active"} at{" "}
                     {formatUsdNumber(suggestion.takeProfit.triggerPriceUsd)} (
                     {suggestion.takeProfit.status})
+                    {suggestion.takeProfits && suggestion.takeProfits.length > 1
+                      ? ` · +${suggestion.takeProfits.length - 1} more active`
+                      : ""}
                   </p>
                   {samplePreviewActive && (
                     <p className="mt-1.5 text-[11px] leading-relaxed text-emerald-900/90">
@@ -686,6 +768,71 @@ export function BuildersShowcase() {
           )}
         </section>
       </div>
+
+      {/* Plug-and-Play Builder SDK Quickstart Card */}
+      <section className="min-w-0 rounded-[22px] border border-line bg-canvas p-6 sm:p-7">
+        <div className="flex flex-col gap-3 border-b border-line pb-4 sm:flex-row sm:items-center sm:justify-between">
+          <div>
+            <h2 className="font-serif text-2xl font-normal text-ink">
+              Plug-and-play Builder SDK
+            </h2>
+            <p className="mt-1 text-xs text-muted">
+              Derives pool vault PDAs, user USDC ATAs, and runs local payout
+              simulation in one call via{" "}
+              <code className="font-mono text-ink">sdk/builder.ts</code>.
+            </p>
+          </div>
+          <div className="flex flex-wrap items-center gap-2">
+            <div className="inline-flex rounded-full border border-line bg-[#F3F4F6] p-0.5 text-xs">
+              <button
+                type="button"
+                onClick={() => setSdkTab("tx")}
+                className={`rounded-full px-3 py-1 font-medium transition ${
+                  sdkTab === "tx"
+                    ? "bg-canvas text-ink shadow-sm"
+                    : "text-muted hover:text-ink"
+                }`}
+              >
+                prepareBuilderEntry
+              </button>
+              <button
+                type="button"
+                onClick={() => setSdkTab("embed")}
+                className={`rounded-full px-3 py-1 font-medium transition ${
+                  sdkTab === "embed"
+                    ? "bg-canvas text-ink shadow-sm"
+                    : "text-muted hover:text-ink"
+                }`}
+              >
+                buildEmbedUrl
+              </button>
+            </div>
+            <button
+              type="button"
+              onClick={handleCopySnippet}
+              className="inline-flex items-center gap-1.5 rounded-full border border-[#D5D9E0] bg-canvas px-3.5 py-1.5 text-xs font-medium text-ink transition hover:border-ink/40 hover:bg-tint"
+            >
+              {copiedSnippet ? (
+                <>
+                  <Check className="h-3.5 w-3.5 text-accent" />
+                  Copied
+                </>
+              ) : (
+                <>
+                  <Copy className="h-3.5 w-3.5 text-muted" />
+                  Copy snippet
+                </>
+              )}
+            </button>
+          </div>
+        </div>
+
+        <div className="mt-4 overflow-x-auto rounded-2xl border border-[#1F242D] bg-ink p-4 sm:p-5">
+          <pre className="font-mono text-xs leading-relaxed text-[#E5E7EB]">
+            <code>{activeSnippet}</code>
+          </pre>
+        </div>
+      </section>
     </div>
   );
 }

@@ -22,19 +22,19 @@ export function sighash(name: string): Buffer {
   return createHash("sha256").update(`global:${name}`).digest().subarray(0, 8);
 }
 
-export function poolPda(poolId: bigint): PublicKey {
+export function poolPda(poolId: bigint, programId: PublicKey = PROGRAM_ID): PublicKey {
   return PublicKey.findProgramAddressSync(
     [POOL_SEED, Buffer.from(u64Bytes(poolId))],
-    PROGRAM_ID,
+    programId,
   )[0];
 }
 
-export function vaultPda(pool: PublicKey): PublicKey {
-  return PublicKey.findProgramAddressSync([VAULT_SEED, pool.toBuffer()], PROGRAM_ID)[0];
+export function vaultPda(pool: PublicKey, programId: PublicKey = PROGRAM_ID): PublicKey {
+  return PublicKey.findProgramAddressSync([VAULT_SEED, pool.toBuffer()], programId)[0];
 }
 
-export function entryPda(pool: PublicKey, user: PublicKey): PublicKey {
-  return PublicKey.findProgramAddressSync([ENTRY_SEED, pool.toBuffer(), user.toBuffer()], PROGRAM_ID)[0];
+export function entryPda(pool: PublicKey, user: PublicKey, programId: PublicKey = PROGRAM_ID): PublicKey {
+  return PublicKey.findProgramAddressSync([ENTRY_SEED, pool.toBuffer(), user.toBuffer()], programId)[0];
 }
 
 export function encodeBuilderCode(code: string): Buffer {

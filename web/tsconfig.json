@@ -26,6 +26,6 @@
       "@solana/spl-token": ["./node_modules/@solana/spl-token"]
     }
   },
-  "include": ["next-env.d.ts", "**/*.ts", "**/*.tsx", ".next/types/**/*.ts", "../sdk/client.ts", "../sdk/codec.ts", "../sdk/errors.ts", "../sdk/math.ts", "../sdk/phoenix.ts"],
+  "include": ["next-env.d.ts", "**/*.ts", "**/*.tsx", ".next/types/**/*.ts", "../sdk/builder.ts", "../sdk/client.ts", "../sdk/codec.ts", "../sdk/errors.ts", "../sdk/math.ts", "../sdk/phoenix.ts"],
   "exclude": ["node_modules"]
 }

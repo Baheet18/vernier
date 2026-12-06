@@ -33,6 +33,7 @@ function PoolWorkspaceInner() {
 
   const poolAddress = params?.address || "";
   const prefillTarget = searchParams.get("target") || "";
+  const prefillStake = searchParams.get("stake") || undefined;
   const prefillBuilderCode = searchParams.get("builderCode") || undefined;
   const fromPhoenix = searchParams.get("source") === "phoenix";
 
@@ -271,6 +272,7 @@ function PoolWorkspaceInner() {
           liveMarkUsd={liveMarkUsd}
           targetInput={targetInput}
           onTargetInputChange={setTargetInput}
+          prefillStake={prefillStake}
           prefillBuilderCode={prefillBuilderCode}
           fromPhoenix={fromPhoenix}
           onEntered={loadPoolData}
