@@ -5,6 +5,7 @@ import { useCallback, useEffect, useMemo, useState } from "react";
 import { useConnection } from "@solana/wallet-adapter-react";
 import { ArrowRight } from "lucide-react";
 import type { EntryAccount, PoolAccount } from "@sdk/client.ts";
+import { CreatePoolModal } from "@/components/CreatePoolModal";
 import { MiniCurveSvg } from "@/components/MiniCurveSvg";
 import { feedAssetLabel } from "@/lib/config";
 import {
@@ -21,6 +22,12 @@ import {
   getPoolPhase,
 } from "@/lib/pools";
 
+const UPCOMING_ASSETS = [
+  { pair: "BTC / USD", feed: "Pyth BTC/USD feed" },
+  { pair: "ETH / USD", feed: "Pyth ETH/USD feed" },
+  { pair: "HYPE / USD", feed: "Pyth HYPE/USD feed" },
+] as const;
+
 export default function HomePage() {
   const { connection } = useConnection();
   const [pools, setPools] = useState<PoolAccount[]>([]);
@@ -28,6 +35,7 @@ export default function HomePage() {
   const [markUsd, setMarkUsd] = useState<number | null>(null);
   const [nowMs, setNowMs] = useState<number>(() => Date.now());
   const [heroCallUsd, setHeroCallUsd] = useState<number | null>(null);
+  const [createSprintOpen, setCreateSprintOpen] = useState(false);
 
   const loadData = useCallback(async () => {
     try {
@@ -88,7 +96,28 @@ export default function HomePage() {
     });
   }, [pools, nowSecs]);
 
-  const featuredPool = openPools[0] ?? pools[0] ?? null;
+  // Distinct active pools: Card 1 = 3-Min Sprint (FAST DEMO), Card 2 = Weekly flagship
+  const openFastDemoPool = useMemo(() => {
+    const fast = openPools.filter((p) => getPoolKindLabel(p) === "3-minute demo");
+    return fast.find((p) => p.entryCount > 0) ?? fast[0] ?? null;
+  }, [openPools]);
+
+  const latestFastDemoPool = useMemo(() => {
+    return pools.find((p) => getPoolKindLabel(p) === "3-minute demo") ?? null;
+  }, [pools]);
+
+  const openWeeklyPool = useMemo(() => {
+    const weekly = openPools.filter((p) => getPoolKindLabel(p) === "Weekly pool");
+    return (
+      weekly.find((p) => p.entryCount > 0) ??
+      weekly[0] ??
+      openPools.find((p) => p !== openFastDemoPool) ??
+      pools.find((p) => getPoolKindLabel(p) === "Weekly pool") ??
+      null
+    );
+  }, [openPools, pools, openFastDemoPool]);
+
+  const featuredPool = openWeeklyPool ?? openFastDemoPool ?? pools[0] ?? null;
 
   // Interactive hero precision curve domain centred around live SOL mark
   const live = markUsd ?? 67.1;
@@ -125,12 +154,16 @@ export default function HomePage() {
     Math.round(minAxis + (i / 5) * span),
   );
 
-  // Cards shown in the homepage Open Pools strip (up to 2 real pools + 1 coming-soon BTC card)
-  const previewPools = useMemo(() => {
-    const nonEmpty = openPools.filter((p) => p.entryCount > 0);
-    const source = nonEmpty.length > 0 ? nonEmpty : openPools;
-    return source.slice(0, 2);
-  }, [openPools]);
+  const fastDemoPreviewPool = openFastDemoPool ?? latestFastDemoPool;
+  const fastDemoEntries = fastDemoPreviewPool
+    ? entriesByPool.get(fastDemoPreviewPool.address.toBase58()) ?? []
+    : [];
+  const fastDemoSignal = computePoolSignal(fastDemoEntries);
+
+  const weeklyEntries = openWeeklyPool
+    ? entriesByPool.get(openWeeklyPool.address.toBase58()) ?? []
+    : [];
+  const weeklySignal = computePoolSignal(weeklyEntries);
 
   return (
     <div className="space-y-12 pb-6">
@@ -302,7 +335,7 @@ export default function HomePage() {
         <div className="mt-2 space-y-3 border-t border-line pt-4">
           <p className="text-xs leading-relaxed text-muted">
             Move the marker to see how proximity pays. Every cent closer to
-            expiry shifts the curve in your favour.
+            expiry shifts the curve in your favor.
           </p>
           <div className="flex flex-col gap-3 sm:flex-row sm:items-center sm:justify-between">
             <input
@@ -328,7 +361,7 @@ export default function HomePage() {
         </div>
       </section>
 
-      {/* Open pools 3-column strip */}
+      {/* Open pools: 2-up active SOL cards + 3-up Coming Soon multi-asset row */}
       <section className="mx-auto max-w-4xl space-y-4">
         <div className="flex items-baseline justify-between gap-4">
           <h2 className="font-serif text-2xl font-normal text-ink">Open pools</h2>
@@ -341,95 +374,223 @@ export default function HomePage() {
           </Link>
         </div>
 
-        <div className="grid gap-4 sm:grid-cols-3">
-          {previewPools.map((pool) => {
-            const poolEntries = entriesByPool.get(pool.address.toBase58()) ?? [];
-            const signal = computePoolSignal(poolEntries);
-            const kind = getPoolKindLabel(pool);
-            const isFastDemo = kind === "3-minute demo";
-            return (
-              <Link
-                key={pool.address.toBase58()}
-                href={`/markets/${pool.address.toBase58()}`}
-                className="group flex flex-col justify-between rounded-2xl border border-line bg-canvas p-5 transition hover:border-ink/30"
-              >
-                <div>
-                  <div className="flex items-center justify-between gap-2 text-xs">
-                    <div className="flex items-center gap-1.5">
-                      <span className="font-semibold text-ink">
-                        {feedAssetLabel(pool.pythFeedId)}
-                      </span>
-                      <span className="text-muted">&middot;</span>
-                      <span className="text-muted">
-                        {isFastDemo ? "3-min Round" : "Weekly"}
-                      </span>
-                    </div>
-                    {isFastDemo ? (
-                      <span className="rounded-full bg-warm-light px-2 py-0.5 font-mono text-[10px] font-semibold text-amber-900">
-                        FAST DEMO
-                      </span>
-                    ) : (
-                      <span className="h-2 w-2 rounded-full bg-emerald-500" />
-                    )}
+        {/* Active live Solana pools: Card 1 = 3-Min Sprint (FAST DEMO), Card 2 = Weekly flagship */}
+        <div className="grid gap-4 sm:grid-cols-2">
+          {openFastDemoPool ? (
+            <Link
+              href={`/markets/${openFastDemoPool.address.toBase58()}`}
+              className="group flex flex-col justify-between rounded-2xl border border-line bg-canvas p-5 transition hover:border-ink/30"
+            >
+              <div>
+                <div className="flex items-center justify-between gap-2 text-xs">
+                  <div className="flex items-center gap-1.5">
+                    <span className="font-semibold text-ink">
+                      {feedAssetLabel(openFastDemoPool.pythFeedId)}
+                    </span>
+                    <span className="text-muted">&middot;</span>
+                    <span className="text-muted">3-Min Sprint</span>
                   </div>
+                  <span className="rounded-full bg-warm-light px-2.5 py-0.5 font-mono text-[10px] font-semibold tracking-wide text-amber-900">
+                    FAST DEMO
+                  </span>
+                </div>
 
-                  <div className="mt-3 flex items-end justify-between gap-3">
-                    <div>
-                      <p className="font-mono text-[10px] font-medium uppercase tracking-wider text-muted">
-                        Crowd median
-                      </p>
-                      <p className="font-serif text-3xl font-normal tabular-nums text-ink">
-                        {signal.weightedMedianUsd !== null
-                          ? formatUsdNumber(signal.weightedMedianUsd)
-                          : formatUsdNumber(live)}
-                      </p>
-                    </div>
-                    <div className="w-24">
-                      <MiniCurveSvg
-                        entries={poolEntries}
-                        liveMarkUsd={markUsd}
-                        settledPriceUsd={null}
-                        sigmaBps={pool.sigmaBps}
-                        compact
-                      />
-                    </div>
+                <div className="mt-3 flex items-end justify-between gap-3">
+                  <div>
+                    <p className="font-mono text-[10px] font-medium uppercase tracking-wider text-muted">
+                      Crowd median
+                    </p>
+                    <p className="font-serif text-3xl font-normal tabular-nums text-ink">
+                      {fastDemoSignal.weightedMedianUsd !== null
+                        ? formatUsdNumber(fastDemoSignal.weightedMedianUsd)
+                        : formatUsdNumber(live)}
+                    </p>
+                  </div>
+                  <div className="w-28">
+                    <MiniCurveSvg
+                      entries={fastDemoEntries}
+                      liveMarkUsd={markUsd}
+                      settledPriceUsd={null}
+                      sigmaBps={openFastDemoPool.sigmaBps}
+                      compact
+                    />
                   </div>
                 </div>
+              </div>
 
-                <div className="mt-4 border-t border-line pt-3 font-mono text-xs tabular-nums text-muted">
-                  {formatTestUsdc(pool.totalStake)} test USDC &middot; Locks{" "}
-                  {formatCountdown(pool.lockTs, nowMs)}
+              <div className="mt-4 flex items-center justify-between gap-2 border-t border-line pt-3 font-mono text-xs tabular-nums text-muted">
+                <span>
+                  {formatTestUsdc(openFastDemoPool.totalStake)} test USDC &middot;
+                  Locks {formatCountdown(openFastDemoPool.lockTs, nowMs)}
+                </span>
+                <ArrowRight className="h-3.5 w-3.5 shrink-0 text-muted transition group-hover:translate-x-0.5 group-hover:text-ink" />
+              </div>
+            </Link>
+          ) : (
+            <button
+              type="button"
+              onClick={() => setCreateSprintOpen(true)}
+              className="group flex flex-col justify-between rounded-2xl border border-line bg-canvas p-5 text-left transition hover:border-ink/30"
+            >
+              <div>
+                <div className="flex items-center justify-between gap-2 text-xs">
+                  <div className="flex items-center gap-1.5">
+                    <span className="font-semibold text-ink">SOL / USD</span>
+                    <span className="text-muted">&middot;</span>
+                    <span className="text-muted">3-Min Sprint</span>
+                  </div>
+                  <span className="rounded-full bg-warm-light px-2.5 py-0.5 font-mono text-[10px] font-semibold tracking-wide text-amber-900">
+                    FAST DEMO
+                  </span>
                 </div>
-              </Link>
-            );
-          })}
 
-          {/* Multi-asset upcoming feed card */}
-          <div className="flex flex-col justify-between rounded-2xl border border-line bg-[#FCFCFD] p-5">
-            <div>
-              <div className="flex items-center justify-between gap-2 text-xs">
-                <div className="flex items-center gap-1.5">
-                  <span className="font-semibold text-ink/70">BTC / USD</span>
-                  <span className="text-muted">&middot; Weekly</span>
+                <div className="mt-3 flex items-end justify-between gap-3">
+                  <div>
+                    <p className="font-mono text-[10px] font-medium uppercase tracking-wider text-muted">
+                      Live spot anchor
+                    </p>
+                    <p className="font-serif text-3xl font-normal tabular-nums text-ink">
+                      {formatUsdNumber(live)}
+                    </p>
+                  </div>
+                  <div className="w-28">
+                    <MiniCurveSvg
+                      entries={fastDemoEntries}
+                      liveMarkUsd={markUsd}
+                      settledPriceUsd={null}
+                      sigmaBps={150}
+                      compact
+                    />
+                  </div>
                 </div>
-                <span className="rounded-full bg-tint px-2 py-0.5 text-[11px] font-medium text-muted">
-                  Coming soon
+              </div>
+
+              <div className="mt-4 flex items-center justify-between gap-2 border-t border-line pt-3 text-xs">
+                <span className="font-mono text-muted">
+                  90s lock &middot; 2m settle
+                </span>
+                <span className="inline-flex items-center gap-1 font-medium text-royal group-hover:underline">
+                  Launch 3-min sprint
+                  <ArrowRight className="h-3.5 w-3.5" />
                 </span>
               </div>
-              <div className="mt-4">
-                <MiniCurveSvg
-                  entries={[]}
-                  liveMarkUsd={null}
-                  settledPriceUsd={null}
-                  sigmaBps={600}
-                  compact
-                />
+            </button>
+          )}
+
+          {openWeeklyPool ? (
+            <Link
+              href={`/markets/${openWeeklyPool.address.toBase58()}`}
+              className="group flex flex-col justify-between rounded-2xl border border-line bg-canvas p-5 transition hover:border-ink/30"
+            >
+              <div>
+                <div className="flex items-center justify-between gap-2 text-xs">
+                  <div className="flex items-center gap-1.5">
+                    <span className="font-semibold text-ink">
+                      {feedAssetLabel(openWeeklyPool.pythFeedId)}
+                    </span>
+                    <span className="text-muted">&middot;</span>
+                    <span className="text-muted">Weekly</span>
+                  </div>
+                  <span className="inline-flex items-center gap-1.5 rounded-full bg-accent-light px-2.5 py-0.5 text-[11px] font-medium text-accent">
+                    <span className="h-1.5 w-1.5 rounded-full bg-emerald-500" />
+                    Open
+                  </span>
+                </div>
+
+                <div className="mt-3 flex items-end justify-between gap-3">
+                  <div>
+                    <p className="font-mono text-[10px] font-medium uppercase tracking-wider text-muted">
+                      Crowd median
+                    </p>
+                    <p className="font-serif text-3xl font-normal tabular-nums text-ink">
+                      {weeklySignal.weightedMedianUsd !== null
+                        ? formatUsdNumber(weeklySignal.weightedMedianUsd)
+                        : formatUsdNumber(live)}
+                    </p>
+                  </div>
+                  <div className="w-28">
+                    <MiniCurveSvg
+                      entries={weeklyEntries}
+                      liveMarkUsd={markUsd}
+                      settledPriceUsd={null}
+                      sigmaBps={openWeeklyPool.sigmaBps}
+                      compact
+                    />
+                  </div>
+                </div>
               </div>
+
+              <div className="mt-4 flex items-center justify-between gap-2 border-t border-line pt-3 font-mono text-xs tabular-nums text-muted">
+                <span>
+                  {formatTestUsdc(openWeeklyPool.totalStake)} test USDC &middot;
+                  Locks {formatCountdown(openWeeklyPool.lockTs, nowMs)}
+                </span>
+                <ArrowRight className="h-3.5 w-3.5 shrink-0 text-muted transition group-hover:translate-x-0.5 group-hover:text-ink" />
+              </div>
+            </Link>
+          ) : (
+            <Link
+              href="/markets"
+              className="group flex flex-col justify-between rounded-2xl border border-line bg-canvas p-5 transition hover:border-ink/30"
+            >
+              <div>
+                <div className="flex items-center justify-between gap-2 text-xs">
+                  <div className="flex items-center gap-1.5">
+                    <span className="font-semibold text-ink">SOL / USD</span>
+                    <span className="text-muted">&middot; Weekly</span>
+                  </div>
+                  <span className="h-2 w-2 rounded-full bg-emerald-500" />
+                </div>
+                <div className="mt-3">
+                  <p className="font-mono text-[10px] font-medium uppercase tracking-wider text-muted">
+                    Crowd median
+                  </p>
+                  <p className="font-serif text-3xl font-normal tabular-nums text-ink">
+                    {formatUsdNumber(live)}
+                  </p>
+                </div>
+              </div>
+              <div className="mt-4 border-t border-line pt-3 font-mono text-xs text-muted">
+                Loading devnet pool...
+              </div>
+            </Link>
+          )}
+        </div>
+
+        {/* Upcoming multi-asset Pyth feeds */}
+        <div className="grid gap-4 sm:grid-cols-3">
+          {UPCOMING_ASSETS.map((asset) => (
+            <div
+              key={asset.pair}
+              className="flex flex-col justify-between rounded-2xl border border-line bg-[#FCFCFD] p-5"
+            >
+              <div>
+                <div className="flex items-center justify-between gap-2 text-xs">
+                  <div className="flex items-center gap-1.5">
+                    <span className="font-semibold text-ink/70">
+                      {asset.pair}
+                    </span>
+                    <span className="text-muted">&middot; Weekly</span>
+                  </div>
+                  <span className="rounded-full bg-tint px-2 py-0.5 text-[11px] font-medium text-muted">
+                    Coming soon
+                  </span>
+                </div>
+                <div className="mt-4">
+                  <MiniCurveSvg
+                    entries={[]}
+                    liveMarkUsd={null}
+                    settledPriceUsd={null}
+                    sigmaBps={600}
+                    compact
+                  />
+                </div>
+              </div>
+              <p className="mt-4 border-t border-line pt-3 text-xs text-muted">
+                {asset.feed}
+              </p>
             </div>
-            <p className="mt-4 border-t border-line pt-3 text-xs text-muted">
-              Any Pyth price feed supported
-            </p>
-          </div>
+          ))}
         </div>
       </section>
 
@@ -442,8 +603,8 @@ export default function HomePage() {
             </h2>
             <p className="text-sm leading-relaxed text-[#9CA3AF]">
               Embed live precision pools inside perp order tickets, wallets, or
-              research posts, and earn programmatic fee share every time your
-              users lock a target.
+              research posts&mdash;and earn programmatic fee share every time
+              your users lock a target.
             </p>
             <div className="pt-2">
               <Link
@@ -469,6 +630,12 @@ export default function HomePage() {
           </div>
         </div>
       </section>
+
+      <CreatePoolModal
+        open={createSprintOpen}
+        onClose={() => setCreateSprintOpen(false)}
+        onCreated={loadData}
+      />
     </div>
   );
 }

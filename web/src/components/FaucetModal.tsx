@@ -2,8 +2,9 @@
 
 import { useCallback, useEffect, useState } from "react";
 import { useConnection, useWallet } from "@solana/wallet-adapter-react";
+import { useWalletModal } from "@solana/wallet-adapter-react-ui";
 import { PublicKey, Transaction } from "@solana/web3.js";
-import { CheckCircle2, Coins, ExternalLink, Info, Loader2, X } from "lucide-react";
+import { AlertCircle, CheckCircle2, Coins, ExternalLink, Info, Loader2, X } from "lucide-react";
 import {
   DEFAULT_TEST_USDC_MINT,
   SOLANA_DEVNET_FAUCET_URL,
@@ -31,6 +32,7 @@ export function FaucetModal({
 }: FaucetModalProps) {
   const { connection } = useConnection();
   const { publicKey, signTransaction, sendTransaction } = useWallet();
+  const { setVisible: setWalletModalVisible } = useWalletModal();
 
   const [solBalance, setSolBalance] = useState<number | null>(null);
   const [usdcBalance, setUsdcBalance] = useState<bigint | null>(null);
@@ -168,6 +170,52 @@ export function FaucetModal({
         </div>
 
         <div className="mt-5 space-y-4">
+          {!publicKey && (
+            <div className="rounded-xl border border-amber-200 bg-warm-light p-3.5 text-xs text-amber-950">
+              <div className="flex items-start gap-2">
+                <AlertCircle className="mt-0.5 h-4 w-4 shrink-0 text-amber-700" />
+                <div>
+                  <p className="font-semibold">
+                    Connect a Solana Devnet wallet first
+                  </p>
+                  <p className="mt-1 leading-relaxed text-amber-900">
+                    Connect Phantom or Solflare on Solana Devnet to mint demo
+                    test USDC. If your SOL balance is 0, grab free Devnet SOL
+                    for gas below.
+                  </p>
+                  <button
+                    type="button"
+                    onClick={() => {
+                      onClose();
+                      setWalletModalVisible(true);
+                    }}
+                    className="mt-2.5 rounded-full bg-ink px-3.5 py-1.5 text-xs font-medium text-white transition hover:bg-ink/85"
+                  >
+                    Connect wallet
+                  </button>
+                </div>
+              </div>
+            </div>
+          )}
+
+          {publicKey && solBalance !== null && solBalance === 0 && (
+            <div className="rounded-xl border border-amber-200 bg-warm-light p-3 text-xs text-amber-950">
+              <p className="font-semibold">0 Devnet SOL detected for gas</p>
+              <p className="mt-1 leading-relaxed text-amber-900">
+                Top up free Devnet SOL before submitting transactions:{" "}
+                <a
+                  href={SOLANA_DEVNET_FAUCET_URL}
+                  target="_blank"
+                  rel="noreferrer"
+                  className="inline-flex items-center gap-1 font-medium underline"
+                >
+                  faucet.solana.com
+                  <ExternalLink className="h-3 w-3" />
+                </a>
+              </p>
+            </div>
+          )}
+
           <div className="rounded-xl border border-line bg-canvas/70 p-3.5 text-sm">
             <div className="flex items-center justify-between">
               <span className="text-muted">Connected wallet</span>

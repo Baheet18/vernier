@@ -3,9 +3,15 @@
 import dynamic from "next/dynamic";
 import Link from "next/link";
 import { usePathname } from "next/navigation";
-import { useState } from "react";
-import { ExternalLink, Menu, X } from "lucide-react";
-import { PRECISION_POOLS_PROGRAM_ID, explorerAccountUrl } from "@/lib/config";
+import { useEffect, useState } from "react";
+import { useWallet } from "@solana/wallet-adapter-react";
+import { useWalletModal } from "@solana/wallet-adapter-react-ui";
+import { AlertCircle, ExternalLink, Menu, X } from "lucide-react";
+import {
+  PRECISION_POOLS_PROGRAM_ID,
+  SOLANA_DEVNET_FAUCET_URL,
+  explorerAccountUrl,
+} from "@/lib/config";
 import { FaucetModal } from "./FaucetModal";
 import { VernierLogo } from "./VernierLogo";
 
@@ -28,8 +34,30 @@ const NAV_ITEMS = [
 
 export function Navbar() {
   const pathname = usePathname();
+  const { publicKey } = useWallet();
+  const { setVisible: setWalletModalVisible } = useWalletModal();
   const [faucetOpen, setFaucetOpen] = useState(false);
+  const [faucetNoticeOpen, setFaucetNoticeOpen] = useState(false);
   const [mobileMenuOpen, setMobileMenuOpen] = useState(false);
+
+  useEffect(() => {
+    if (publicKey) setFaucetNoticeOpen(false);
+  }, [publicKey]);
+
+  useEffect(() => {
+    if (!faucetNoticeOpen) return;
+    const timer = setTimeout(() => setFaucetNoticeOpen(false), 12_000);
+    return () => clearTimeout(timer);
+  }, [faucetNoticeOpen]);
+
+  function handleFaucetClick() {
+    if (!publicKey) {
+      setFaucetNoticeOpen(true);
+      return;
+    }
+    setFaucetNoticeOpen(false);
+    setFaucetOpen(true);
+  }
 
   function isNavActive(href: string): boolean {
     if (href === "/markets") {
@@ -92,7 +120,7 @@ export function Navbar() {
 
             <button
               type="button"
-              onClick={() => setFaucetOpen(true)}
+              onClick={handleFaucetClick}
               className="rounded-full border border-[#D5D9E0] bg-canvas px-4 py-1.5 text-xs font-medium text-ink transition hover:border-ink/40 hover:bg-tint sm:text-[13px]"
             >
               Faucet
@@ -158,6 +186,57 @@ export function Navbar() {
           </div>
         )}
       </header>
+
+      {faucetNoticeOpen && !publicKey && (
+        <div
+          role="status"
+          aria-live="polite"
+          className="fixed right-4 top-[112px] z-40 w-[calc(100vw-2rem)] max-w-sm rounded-2xl border border-amber-200 bg-canvas p-4 shadow-lg sm:right-6 md:top-[76px]"
+        >
+          <div className="flex items-start gap-2.5">
+            <AlertCircle className="mt-0.5 h-4 w-4 shrink-0 text-amber-600" />
+            <div className="min-w-0 flex-1 text-xs">
+              <p className="font-semibold text-ink">
+                Connect a Solana Devnet wallet first
+              </p>
+              <p className="mt-1 leading-relaxed text-muted">
+                Connect Phantom or Solflare on Solana Devnet to mint demo test
+                USDC. If your wallet has 0 SOL for gas, grab free Devnet SOL
+                first.
+              </p>
+              <div className="mt-3 flex flex-wrap items-center gap-2.5">
+                <button
+                  type="button"
+                  onClick={() => {
+                    setFaucetNoticeOpen(false);
+                    setWalletModalVisible(true);
+                  }}
+                  className="rounded-full bg-ink px-3.5 py-1.5 text-xs font-medium text-white transition hover:bg-ink/85"
+                >
+                  Connect wallet
+                </button>
+                <a
+                  href={SOLANA_DEVNET_FAUCET_URL}
+                  target="_blank"
+                  rel="noreferrer"
+                  className="inline-flex items-center gap-1 font-medium text-royal hover:underline"
+                >
+                  Get Devnet SOL
+                  <ExternalLink className="h-3 w-3" />
+                </a>
+              </div>
+            </div>
+            <button
+              type="button"
+              onClick={() => setFaucetNoticeOpen(false)}
+              className="rounded-lg p-1 text-muted hover:bg-tint hover:text-ink"
+              aria-label="Dismiss wallet prompt"
+            >
+              <X className="h-3.5 w-3.5" />
+            </button>
+          </div>
+        </div>
+      )}
 
       <FaucetModal open={faucetOpen} onClose={() => setFaucetOpen(false)} />
     </>
