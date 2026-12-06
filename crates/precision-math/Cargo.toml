@@ -1,0 +1,9 @@
+[package]
+name = "precision-math"
+version = "0.1.0"
+description = "Fixed-point scoring maths for Precision Pools"
+edition.workspace = true
+license.workspace = true
+rust-version.workspace = true
+
+[dependencies]

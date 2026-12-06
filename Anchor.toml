@@ -1,0 +1,20 @@
+[toolchain]
+
+[features]
+resolution = true
+skip-lint = false
+
+[programs.localnet]
+precision_pools = "qJuxmeLCLwMwjQCAnan2GAanW4cU6DRqEsYEWf5yZj5"
+
+[programs.devnet]
+precision_pools = "qJuxmeLCLwMwjQCAnan2GAanW4cU6DRqEsYEWf5yZj5"
+
+[provider]
+cluster = "devnet"
+wallet = "keypairs/devnet-deployer.json"
+
+[scripts]
+test = "cargo test --workspace"
+
+[hooks]

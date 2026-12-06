@@ -1,0 +1,12 @@
+{
+  "symbol": "SOL",
+  "assetId": 0,
+  "marketStatus": "active",
+  "marketPubkey": "71Si24E4uc3oCaPbPZTozC1ptSNNqygjjebxSmErSsC2",
+  "tickSize": 100,
+  "baseLotsDecimals": 2,
+  "metadata": {
+    "name": "Solana",
+    "assetClass": "crypto"
+  }
+}

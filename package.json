@@ -1,0 +1,24 @@
+{
+  "name": "precision-pools",
+  "private": true,
+  "version": "0.1.0",
+  "type": "module",
+  "description": "Precision pools for perps on Solana. Stake on how close a price target lands.",
+  "scripts": {
+    "prepare:client": "node scripts/prepare-node-client.mjs",
+    "test": "node --import tsx --test sdk/math.test.ts sdk/phoenix.test.ts sdk/client.test.ts",
+    "test:phoenix-live": "PHOENIX_LIVE=1 node --import tsx --test sdk/phoenix.live.test.ts",
+    "simulate": "node scripts/prepare-node-client.mjs && node --import tsx sdk/simulate.ts",
+    "settle": "node scripts/prepare-node-client.mjs && node --import tsx scripts/settle-pool.ts"
+  },
+  "dependencies": {
+    "@pythnetwork/pyth-solana-receiver": "0.17.0",
+    "@solana/spl-token": "0.4.13",
+    "@solana/web3.js": "1.98.4"
+  },
+  "devDependencies": {
+    "@types/node": "22.19.1",
+    "tsx": "4.20.6",
+    "typescript": "5.9.3"
+  }
+}

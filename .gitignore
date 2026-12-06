@@ -1,0 +1,26 @@
+# Rust / Anchor
+target/
+.anchor/
+test-ledger/
+.localnet/
+
+# Node / Next.js
+node_modules/
+dist/
+.next/
+next-env.d.ts
+*.tsbuildinfo
+
+# Secrets and local keypairs. Never commit these.
+keypairs/
+.env
+.env.*
+!.env.example
+*.keypair.json
+deployer-keypair.json
+program-keypair.json
+
+# OS / editor
+.DS_Store
+*.log
+.vercel

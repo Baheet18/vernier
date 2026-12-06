@@ -1,0 +1,1076 @@
+{
+  "address": "qJuxmeLCLwMwjQCAnan2GAanW4cU6DRqEsYEWf5yZj5",
+  "metadata": {
+    "name": "precision_pools",
+    "version": "0.1.0",
+    "spec": "0.1.0",
+    "description": "Precision Pools for Perps: a pari-mutuel target pool beside a perp take-profit"
+  },
+  "instructions": [
+    {
+      "name": "claim",
+      "docs": [
+        "Pays `total_stake * weight / total_weight` once every entry is scored.",
+        "Refunds the stake when the pool was unwound, or when every weight is zero."
+      ],
+      "discriminator": [
+        62,
+        198,
+        214,
+        193,
+        213,
+        159,
+        108,
+        210
+      ],
+      "accounts": [
+        {
+          "name": "user",
+          "signer": true
+        },
+        {
+          "name": "pool",
+          "writable": true
+        },
+        {
+          "name": "entry",
+          "writable": true,
+          "pda": {
+            "seeds": [
+              {
+                "kind": "const",
+                "value": [
+                  101,
+                  110,
+                  116,
+                  114,
+                  121
+                ]
+              },
+              {
+                "kind": "account",
+                "path": "pool"
+              },
+              {
+                "kind": "account",
+                "path": "user"
+              }
+            ]
+          }
+        },
+        {
+          "name": "vault",
+          "writable": true
+        },
+        {
+          "name": "user_token",
+          "writable": true
+        },
+        {
+          "name": "token_program",
+          "address": "TokenkegQfeZyiNwAJbNbGKPFXCWuBvf9Ss623VQ5DA"
+        }
+      ],
+      "args": []
+    },
+    {
+      "name": "enable_refund",
+      "docs": [
+        "Permissionless full refund once the 30s window has been missed by five minutes."
+      ],
+      "discriminator": [
+        5,
+        44,
+        201,
+        151,
+        221,
+        30,
+        170,
+        88
+      ],
+      "accounts": [
+        {
+          "name": "pool",
+          "writable": true
+        }
+      ],
+      "args": []
+    },
+    {
+      "name": "enter_pool",
+      "discriminator": [
+        73,
+        134,
+        141,
+        203,
+        63,
+        251,
+        217,
+        169
+      ],
+      "accounts": [
+        {
+          "name": "user",
+          "writable": true,
+          "signer": true
+        },
+        {
+          "name": "pool",
+          "writable": true
+        },
+        {
+          "name": "entry",
+          "writable": true,
+          "pda": {
+            "seeds": [
+              {
+                "kind": "const",
+                "value": [
+                  101,
+                  110,
+                  116,
+                  114,
+                  121
+                ]
+              },
+              {
+                "kind": "account",
+                "path": "pool"
+              },
+              {
+                "kind": "account",
+                "path": "user"
+              }
+            ]
+          }
+        },
+        {
+          "name": "user_token",
+          "writable": true
+        },
+        {
+          "name": "vault",
+          "writable": true
+        },
+        {
+          "name": "token_program",
+          "address": "TokenkegQfeZyiNwAJbNbGKPFXCWuBvf9Ss623VQ5DA"
+        },
+        {
+          "name": "system_program",
+          "address": "11111111111111111111111111111111"
+        }
+      ],
+      "args": [
+        {
+          "name": "args",
+          "type": {
+            "defined": {
+              "name": "EnterPoolArgs"
+            }
+          }
+        }
+      ]
+    },
+    {
+      "name": "initialize_pool",
+      "discriminator": [
+        95,
+        180,
+        10,
+        172,
+        84,
+        174,
+        232,
+        40
+      ],
+      "accounts": [
+        {
+          "name": "authority",
+          "writable": true,
+          "signer": true
+        },
+        {
+          "name": "pool",
+          "writable": true,
+          "pda": {
+            "seeds": [
+              {
+                "kind": "const",
+                "value": [
+                  112,
+                  111,
+                  111,
+                  108
+                ]
+              },
+              {
+                "kind": "arg",
+                "path": "args.pool_id"
+              }
+            ]
+          }
+        },
+        {
+          "name": "usdc_mint"
+        },
+        {
+          "name": "vault",
+          "writable": true,
+          "pda": {
+            "seeds": [
+              {
+                "kind": "const",
+                "value": [
+                  118,
+                  97,
+                  117,
+                  108,
+                  116
+                ]
+              },
+              {
+                "kind": "account",
+                "path": "pool"
+              }
+            ]
+          }
+        },
+        {
+          "name": "token_program",
+          "address": "TokenkegQfeZyiNwAJbNbGKPFXCWuBvf9Ss623VQ5DA"
+        },
+        {
+          "name": "system_program",
+          "address": "11111111111111111111111111111111"
+        }
+      ],
+      "args": [
+        {
+          "name": "args",
+          "type": {
+            "defined": {
+              "name": "InitializePoolArgs"
+            }
+          }
+        }
+      ]
+    },
+    {
+      "name": "score_entry",
+      "docs": [
+        "Permissionless crank. Scores one entry so a crowded pool never has to",
+        "fit every entrant into a single transaction."
+      ],
+      "discriminator": [
+        231,
+        190,
+        137,
+        114,
+        174,
+        90,
+        253,
+        147
+      ],
+      "accounts": [
+        {
+          "name": "pool",
+          "writable": true
+        },
+        {
+          "name": "entry",
+          "writable": true
+        }
+      ],
+      "args": []
+    },
+    {
+      "name": "settle_pool",
+      "docs": [
+        "Permissionless. The first Pyth price whose publish time sits in",
+        "`[settle_ts, settle_ts + 30s]` fixes the pool. It cannot be replaced."
+      ],
+      "discriminator": [
+        186,
+        11,
+        231,
+        111,
+        242,
+        241,
+        203,
+        64
+      ],
+      "accounts": [
+        {
+          "name": "pool",
+          "writable": true
+        },
+        {
+          "name": "price_update",
+          "docs": [
+            "Pyth Solana receiver, and the feed id, verification level and publish time",
+            "are checked below. Anchor's typed account would do the same owner check."
+          ]
+        }
+      ],
+      "args": []
+    },
+    {
+      "name": "sweep_dust",
+      "docs": [
+        "Sends leftover floor-rounding dust to the pool authority after every claim."
+      ],
+      "discriminator": [
+        9,
+        49,
+        242,
+        88,
+        156,
+        84,
+        109,
+        15
+      ],
+      "accounts": [
+        {
+          "name": "pool",
+          "writable": true
+        },
+        {
+          "name": "vault",
+          "writable": true
+        },
+        {
+          "name": "destination",
+          "writable": true
+        },
+        {
+          "name": "token_program",
+          "address": "TokenkegQfeZyiNwAJbNbGKPFXCWuBvf9Ss623VQ5DA"
+        }
+      ],
+      "args": []
+    }
+  ],
+  "accounts": [
+    {
+      "name": "Entry",
+      "discriminator": [
+        63,
+        18,
+        152,
+        113,
+        215,
+        246,
+        221,
+        250
+      ]
+    },
+    {
+      "name": "Pool",
+      "discriminator": [
+        241,
+        154,
+        109,
+        4,
+        17,
+        177,
+        109,
+        188
+      ]
+    }
+  ],
+  "events": [
+    {
+      "name": "Claimed",
+      "discriminator": [
+        217,
+        192,
+        123,
+        72,
+        108,
+        150,
+        248,
+        33
+      ]
+    },
+    {
+      "name": "DustSwept",
+      "discriminator": [
+        131,
+        70,
+        179,
+        205,
+        208,
+        80,
+        13,
+        168
+      ]
+    },
+    {
+      "name": "Entered",
+      "discriminator": [
+        247,
+        164,
+        21,
+        222,
+        219,
+        178,
+        237,
+        160
+      ]
+    },
+    {
+      "name": "PoolInitialized",
+      "discriminator": [
+        100,
+        118,
+        173,
+        87,
+        12,
+        198,
+        254,
+        229
+      ]
+    },
+    {
+      "name": "RefundEnabled",
+      "discriminator": [
+        174,
+        78,
+        253,
+        102,
+        130,
+        205,
+        253,
+        8
+      ]
+    },
+    {
+      "name": "Scored",
+      "discriminator": [
+        236,
+        146,
+        136,
+        64,
+        164,
+        71,
+        18,
+        89
+      ]
+    },
+    {
+      "name": "Settled",
+      "discriminator": [
+        232,
+        210,
+        40,
+        17,
+        142,
+        124,
+        145,
+        238
+      ]
+    }
+  ],
+  "errors": [
+    {
+      "code": 6000,
+      "name": "LockNotInFuture",
+      "msg": "lock timestamp must be in the future"
+    },
+    {
+      "code": 6001,
+      "name": "LockGapTooSmall",
+      "msg": "settlement must be at least the minimum gap after the lock"
+    },
+    {
+      "code": 6002,
+      "name": "SigmaInvalid",
+      "msg": "sigma must be between 1 and 100000 basis points"
+    },
+    {
+      "code": 6003,
+      "name": "ExactBandInvalid",
+      "msg": "exact band must be at most 100000 basis points"
+    },
+    {
+      "code": 6004,
+      "name": "BonusInvalid",
+      "msg": "bonus multiplier must be between 10000 and 100000 basis points"
+    },
+    {
+      "code": 6005,
+      "name": "FeedIdInvalid",
+      "msg": "price feed id is empty"
+    },
+    {
+      "code": 6006,
+      "name": "LockPassed",
+      "msg": "the entry window is closed"
+    },
+    {
+      "code": 6007,
+      "name": "PoolClosed",
+      "msg": "this pool is no longer taking entries"
+    },
+    {
+      "code": 6008,
+      "name": "ZeroStake",
+      "msg": "stake must be greater than zero"
+    },
+    {
+      "code": 6009,
+      "name": "TargetPriceInvalid",
+      "msg": "target price must be greater than zero"
+    },
+    {
+      "code": 6010,
+      "name": "TotalStakeOverflow",
+      "msg": "adding this stake would overflow the pot"
+    },
+    {
+      "code": 6011,
+      "name": "AlreadyEntered",
+      "msg": "you already have an entry in this pool"
+    },
+    {
+      "code": 6012,
+      "name": "AlreadySettled",
+      "msg": "the pool is already settled"
+    },
+    {
+      "code": 6013,
+      "name": "SettleAfterRefund",
+      "msg": "refunds are open, so this pool can no longer be settled"
+    },
+    {
+      "code": 6014,
+      "name": "InvalidPriceUpdate",
+      "msg": "price update account is not a Pyth PriceUpdateV2 owned by the receiver"
+    },
+    {
+      "code": 6015,
+      "name": "InvalidFeed",
+      "msg": "price update is for a different feed"
+    },
+    {
+      "code": 6016,
+      "name": "UnverifiedPrice",
+      "msg": "price update does not have enough guardian signatures"
+    },
+    {
+      "code": 6017,
+      "name": "PriceOutOfWindow",
+      "msg": "price publish time is outside the 30 second settlement window"
+    },
+    {
+      "code": 6018,
+      "name": "InvalidPrice",
+      "msg": "Pyth price could not be read"
+    },
+    {
+      "code": 6019,
+      "name": "PoolNotSettled",
+      "msg": "the pool is not settled"
+    },
+    {
+      "code": 6020,
+      "name": "AlreadyScored",
+      "msg": "this entry has already been scored"
+    },
+    {
+      "code": 6021,
+      "name": "ScoringClosed",
+      "msg": "scoring is not open"
+    },
+    {
+      "code": 6022,
+      "name": "WeightOverflow",
+      "msg": "weight update overflowed"
+    },
+    {
+      "code": 6023,
+      "name": "ScoringIncomplete",
+      "msg": "not every entry has been scored yet"
+    },
+    {
+      "code": 6024,
+      "name": "EntryNotScored",
+      "msg": "this entry has not been scored"
+    },
+    {
+      "code": 6025,
+      "name": "AlreadyClaimed",
+      "msg": "this entry has already been claimed"
+    },
+    {
+      "code": 6026,
+      "name": "ClaimantMismatch",
+      "msg": "only the wallet that entered can claim"
+    },
+    {
+      "code": 6027,
+      "name": "PayoutOverflow",
+      "msg": "payout maths overflowed"
+    },
+    {
+      "code": 6028,
+      "name": "RefundNotReady",
+      "msg": "refunds are not open yet"
+    },
+    {
+      "code": 6029,
+      "name": "RefundAlreadyEnabled",
+      "msg": "refunds are already open"
+    },
+    {
+      "code": 6030,
+      "name": "DustNotReady",
+      "msg": "dust can be swept only after every entry is claimed"
+    },
+    {
+      "code": 6031,
+      "name": "NothingToSweep",
+      "msg": "there is no dust to sweep"
+    },
+    {
+      "code": 6032,
+      "name": "TokenAccountMismatch",
+      "msg": "token account does not match this pool"
+    }
+  ],
+  "types": [
+    {
+      "name": "Claimed",
+      "type": {
+        "kind": "struct",
+        "fields": [
+          {
+            "name": "pool",
+            "type": "pubkey"
+          },
+          {
+            "name": "user",
+            "type": "pubkey"
+          },
+          {
+            "name": "amount",
+            "type": "u64"
+          },
+          {
+            "name": "refund",
+            "type": "bool"
+          }
+        ]
+      }
+    },
+    {
+      "name": "DustSwept",
+      "type": {
+        "kind": "struct",
+        "fields": [
+          {
+            "name": "pool",
+            "type": "pubkey"
+          },
+          {
+            "name": "amount",
+            "type": "u64"
+          },
+          {
+            "name": "destination",
+            "type": "pubkey"
+          }
+        ]
+      }
+    },
+    {
+      "name": "EnterPoolArgs",
+      "type": {
+        "kind": "struct",
+        "fields": [
+          {
+            "name": "target_price",
+            "type": "u64"
+          },
+          {
+            "name": "stake",
+            "type": "u64"
+          },
+          {
+            "name": "builder_code",
+            "type": {
+              "array": [
+                "u8",
+                16
+              ]
+            }
+          }
+        ]
+      }
+    },
+    {
+      "name": "Entered",
+      "type": {
+        "kind": "struct",
+        "fields": [
+          {
+            "name": "pool",
+            "type": "pubkey"
+          },
+          {
+            "name": "user",
+            "type": "pubkey"
+          },
+          {
+            "name": "target_price",
+            "type": "u64"
+          },
+          {
+            "name": "stake",
+            "type": "u64"
+          },
+          {
+            "name": "builder_code",
+            "type": {
+              "array": [
+                "u8",
+                16
+              ]
+            }
+          }
+        ]
+      }
+    },
+    {
+      "name": "Entry",
+      "docs": [
+        "One wallet, one target, one pool."
+      ],
+      "type": {
+        "kind": "struct",
+        "fields": [
+          {
+            "name": "pool",
+            "type": "pubkey"
+          },
+          {
+            "name": "user",
+            "type": "pubkey"
+          },
+          {
+            "name": "target_price",
+            "docs": [
+              "Same 1e8 USD scale as `Pool::settled_price`."
+            ],
+            "type": "u64"
+          },
+          {
+            "name": "stake",
+            "type": "u64"
+          },
+          {
+            "name": "builder_code",
+            "docs": [
+              "Distribution tag such as `PHOENIX_PLUGIN` or `DIRECT`. Unused bytes are zero."
+            ],
+            "type": {
+              "array": [
+                "u8",
+                16
+              ]
+            }
+          },
+          {
+            "name": "weight",
+            "type": "u128"
+          },
+          {
+            "name": "is_scored",
+            "type": "bool"
+          },
+          {
+            "name": "is_claimed",
+            "type": "bool"
+          },
+          {
+            "name": "bump",
+            "type": "u8"
+          }
+        ]
+      }
+    },
+    {
+      "name": "InitializePoolArgs",
+      "type": {
+        "kind": "struct",
+        "fields": [
+          {
+            "name": "pool_id",
+            "type": "u64"
+          },
+          {
+            "name": "lock_ts",
+            "type": "i64"
+          },
+          {
+            "name": "settle_ts",
+            "type": "i64"
+          },
+          {
+            "name": "sigma_bps",
+            "type": "u32"
+          },
+          {
+            "name": "exact_band_bps",
+            "type": "u32"
+          },
+          {
+            "name": "bonus_multiplier_bps",
+            "type": "u32"
+          },
+          {
+            "name": "pyth_feed_id",
+            "type": {
+              "array": [
+                "u8",
+                32
+              ]
+            }
+          }
+        ]
+      }
+    },
+    {
+      "name": "Pool",
+      "docs": [
+        "Shared pot for one asset and one expiry.",
+        "",
+        "The authority is metadata only. Settlement is permissionless and reads Pyth.",
+        "The authority cannot move stakes, change the target window, or pick a price."
+      ],
+      "type": {
+        "kind": "struct",
+        "fields": [
+          {
+            "name": "authority",
+            "type": "pubkey"
+          },
+          {
+            "name": "pool_id",
+            "type": "u64"
+          },
+          {
+            "name": "usdc_mint",
+            "type": "pubkey"
+          },
+          {
+            "name": "vault",
+            "docs": [
+              "Token account whose authority is this pool PDA."
+            ],
+            "type": "pubkey"
+          },
+          {
+            "name": "pyth_feed_id",
+            "type": {
+              "array": [
+                "u8",
+                32
+              ]
+            }
+          },
+          {
+            "name": "lock_ts",
+            "type": "i64"
+          },
+          {
+            "name": "settle_ts",
+            "type": "i64"
+          },
+          {
+            "name": "sigma_bps",
+            "docs": [
+              "Expected log-volatility over the pool's life. 600 = 0.06."
+            ],
+            "type": "u32"
+          },
+          {
+            "name": "exact_band_bps",
+            "docs": [
+              "`z <= exact_band_bps / 10_000` receives the bonus. 2500 = 0.25."
+            ],
+            "type": "u32"
+          },
+          {
+            "name": "bonus_multiplier_bps",
+            "docs": [
+              "Bonus inside the exact band. 15000 = 1.5x. Outside the band the bonus is 1."
+            ],
+            "type": "u32"
+          },
+          {
+            "name": "fee_bps",
+            "docs": [
+              "Initialised to 0. Reserved for a future builder-code fee split."
+            ],
+            "type": "u16"
+          },
+          {
+            "name": "entry_count",
+            "type": "u32"
+          },
+          {
+            "name": "scored_count",
+            "type": "u32"
+          },
+          {
+            "name": "claimed_count",
+            "type": "u32"
+          },
+          {
+            "name": "total_stake",
+            "type": "u64"
+          },
+          {
+            "name": "total_weight",
+            "docs": [
+              "Sum of entry weights. Zero means every claim is a full refund."
+            ],
+            "type": "u128"
+          },
+          {
+            "name": "settled_price",
+            "docs": [
+              "Settlement price in 1e8 USD units. Zero until settled."
+            ],
+            "type": "u64"
+          },
+          {
+            "name": "settled_publish_time",
+            "type": "i64"
+          },
+          {
+            "name": "is_settled",
+            "type": "bool"
+          },
+          {
+            "name": "refund_enabled",
+            "docs": [
+              "Set by `enable_refund` when Pyth missed the 30 second window."
+            ],
+            "type": "bool"
+          },
+          {
+            "name": "bump",
+            "type": "u8"
+          },
+          {
+            "name": "vault_bump",
+            "type": "u8"
+          },
+          {
+            "name": "min_lock_gap_secs",
+            "docs": [
+              "Copied from the program constant so the rule that was enforced is visible."
+            ],
+            "type": "i64"
+          }
+        ]
+      }
+    },
+    {
+      "name": "PoolInitialized",
+      "type": {
+        "kind": "struct",
+        "fields": [
+          {
+            "name": "pool",
+            "type": "pubkey"
+          },
+          {
+            "name": "pool_id",
+            "type": "u64"
+          },
+          {
+            "name": "lock_ts",
+            "type": "i64"
+          },
+          {
+            "name": "settle_ts",
+            "type": "i64"
+          },
+          {
+            "name": "sigma_bps",
+            "type": "u32"
+          },
+          {
+            "name": "feed_id",
+            "type": {
+              "array": [
+                "u8",
+                32
+              ]
+            }
+          }
+        ]
+      }
+    },
+    {
+      "name": "RefundEnabled",
+      "type": {
+        "kind": "struct",
+        "fields": [
+          {
+            "name": "pool",
+            "type": "pubkey"
+          }
+        ]
+      }
+    },
+    {
+      "name": "Scored",
+      "type": {
+        "kind": "struct",
+        "fields": [
+          {
+            "name": "pool",
+            "type": "pubkey"
+          },
+          {
+            "name": "user",
+            "type": "pubkey"
+          },
+          {
+            "name": "weight",
+            "type": "u128"
+          },
+          {
+            "name": "scored_count",
+            "type": "u32"
+          }
+        ]
+      }
+    },
+    {
+      "name": "Settled",
+      "type": {
+        "kind": "struct",
+        "fields": [
+          {
+            "name": "pool",
+            "type": "pubkey"
+          },
+          {
+            "name": "settled_price",
+            "type": "u64"
+          },
+          {
+            "name": "publish_time",
+            "type": "i64"
+          }
+        ]
+      }
+    }
+  ]
+}

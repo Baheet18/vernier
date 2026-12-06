@@ -1,0 +1,14 @@
+node_modules
+web/node_modules
+web/.next
+.git
+target
+keypairs
+programs
+crates
+tests
+*.log
+.env
+.env.local
+web/.env
+web/.env.local
