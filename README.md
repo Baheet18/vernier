@@ -4,7 +4,7 @@ This project was started during the Solana Perps and Prediction Markets hackatho
 
 It is a shared pool on Solana that sits beside a trader's take-profit. A trader with a target price can stake test USDC on that exact number, in a pool for one asset and one expiry. When the pool settles, people closer to the Pyth print receive a larger share of the pot. The pool is a standalone pari-mutuel program. It never opens, changes, or closes the perpetual. Traders can also enter with no perp at all. An exchange plug-in is only a distribution path, recorded on chain as a 16-byte `builder_code`.
 
-The Anchor program, fixed-point maths crate, TypeScript SDK, Pyth settlement script, read-only Phoenix adapter, and the Next.js **Vernier** web app (`web/`, live at https://precision-pools-teal.vercel.app) are all in this repository.
+The Anchor program, fixed-point maths crate, TypeScript SDK, Pyth settlement script, read-only Phoenix adapter, and the Next.js **Vernier** web app (`web/`, live at https://vernier-solana.vercel.app) are all in this repository (https://github.com/Baheet18/vernier).
 
 ## The maths
 
@@ -91,7 +91,7 @@ A run on 3 December 2026 stopped before settlement, as expected with no Pyth key
 
 ## Web app (`web/`)
 
-The **Vernier** Next.js frontend lives in `web/` and is deployed on Vercel at https://precision-pools-teal.vercel.app (configured for Solana devnet). It connects Phantom and Solflare directly to `PrecisionPoolClient` for creating pools, placing targets, cranking `score_entry`, claiming payouts, and triggering the refund valve, with `AlreadyEnteredError` surfaced inline when a wallet already holds an entry.
+The **Vernier** Next.js frontend lives in `web/` (source at https://github.com/Baheet18/vernier) and is deployed on Vercel at https://vernier-solana.vercel.app (configured for Solana devnet). It connects Phantom and Solflare directly to `PrecisionPoolClient` for creating pools, placing targets, cranking `score_entry`, claiming payouts, and triggering the refund valve, with `AlreadyEnteredError` surfaced inline when a wallet already holds an entry.
 
 - **Markets and Pool Workspace:** Live devnet pools, continuous precision curves, exact-band (`1.5x weight bonus (z <= 0.25)`) readouts, and settlement or refund controls.
 - **Leaderboard and Builders SDK:** On-chain trader rankings plus a read-only `suggestPoolEntry` Phoenix perp order ticket mock and research article embed preview (nothing is ever signed on Phoenix mainnet).

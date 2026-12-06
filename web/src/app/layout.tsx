@@ -30,9 +30,24 @@ const mono = JetBrains_Mono({
 });
 
 export const metadata: Metadata = {
+  metadataBase: new URL("https://vernier-solana.vercel.app"),
   title: "Vernier | Exact Price Markets on Solana",
   description:
     "Predict the exact closing price at expiry. Closer calls take a bigger share of the pool. Closer earns more.",
+  openGraph: {
+    title: "Vernier | Exact Price Markets on Solana",
+    description:
+      "Stake on the exact closing price of crypto's most liquid assets. Closer earns more.",
+    url: "https://vernier-solana.vercel.app",
+    siteName: "Vernier",
+    type: "website",
+  },
+  twitter: {
+    card: "summary_large_image",
+    title: "Vernier | Exact Price Markets on Solana",
+    description:
+      "Stake on the exact closing price of crypto's most liquid assets. Closer earns more.",
+  },
 };
 
 export default function RootLayout({ children }: { children: ReactNode }) {
