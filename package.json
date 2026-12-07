@@ -8,6 +8,7 @@
     "prepare:client": "node scripts/prepare-node-client.mjs",
     "test": "node --import tsx --test sdk/math.test.ts sdk/phoenix.test.ts sdk/client.test.ts",
     "test:phoenix-live": "PHOENIX_LIVE=1 node --import tsx --test sdk/phoenix.live.test.ts",
+    "test:swarm": "node --import tsx scripts/swarm-test.ts",
     "simulate": "node scripts/prepare-node-client.mjs && node --import tsx sdk/simulate.ts",
     "settle": "node scripts/prepare-node-client.mjs && node --import tsx scripts/settle-pool.ts"
   },
