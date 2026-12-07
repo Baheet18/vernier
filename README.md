@@ -6,6 +6,30 @@ It is a shared pool on Solana that sits beside a trader's take-profit. A trader 
 
 The Anchor program, fixed-point maths crate, TypeScript SDK, Pyth settlement script, read-only Phoenix adapter, and the Next.js **Vernier** web app (`web/`, live at https://vernier-solana.vercel.app) are all in this repository (https://github.com/Baheet18/vernier).
 
+## Live Devnet Verification & 20-Wallet Swarm Proof
+
+The full Vernier lifecycle (pool init, 20-wallet entry wave across 4 builders, post-lock rejection, Pyth Hermes VAA settlement, batched compute-safe scoring, 20 independent claims, and strict vault solvency audit) has been executed end-to-end on Solana Devnet via `npm run test:swarm` (`scripts/swarm-test.ts`):
+
+### Live Settled Pool & Leaderboard
+- **Settled 3-Min Sprint Pool (`2znX9fWgQAFm37ssamToPs8NPEVNdYGX7MzpTyqpCbxT`):** https://vernier-solana.vercel.app/markets/2znX9fWgQAFm37ssamToPs8NPEVNdYGX7MzpTyqpCbxT
+- **Live Leaderboard (populated from settled on-chain entries):** https://vernier-solana.vercel.app/leaderboard
+
+### Verified Solana Devnet Transactions
+- **Pool Initialization:** https://explorer.solana.com/tx/5HQA6RCVyFRpfdiRBd7nyGqYMzc3yKVYWWELRyReptM1G1yy5ZxMCzuHbzwsCGPaMhk5E93FXYfFQAmNepCVNgZe?cluster=devnet
+- **Pyth Hermes VAA Settlement (`$62.69747794`, `publishTime=1796638730`):**
+  - https://explorer.solana.com/tx/5zynhEGTZuS3hGoi7TDMYYbjhLS7A4LSPfHBNszx42JhaaaMVWAJSN2MhjM7gszdfaunimWttgVHbzVWXC4iVogf?cluster=devnet
+  - https://explorer.solana.com/tx/3nBTn1BiA4j3FBvBaabKfa4wrWyUdDoZ9iqasqcRr3c7tdJ7x4ThNz55R2EjFyN6hsXX62eaa1Vj56NU5hWbu8jk?cluster=devnet
+- **Batched Compute-Safe Scoring (`20/20` entries across `8 + 8 + 4` batches):**
+  - Batch 1: https://explorer.solana.com/tx/2qK2Y9wGW1TyGbFpNScWfwqfbknLTcTdGxtx3wSxQW2ejFXSTC2iq4kfm6w4fiZzNduLtQc8GuySLYPiTp2oQ7ZN?cluster=devnet
+  - Batch 2: https://explorer.solana.com/tx/rk7aNRg56vn8hwB4hkiQeG3v1tDnKeap1WVbWYroa65Xgynsv9nk5zPmbub1EEEf5cjjeAny6hz5KsmgedRQbbs?cluster=devnet
+  - Batch 3: https://explorer.solana.com/tx/4xVvpnNC9J8V6LJyHSrGCwiqLVG5swDy9mKE6Ub5AgSkrnDLs2oNLkL8g2UEqH9DQaV9wBhht1oveovDdY6cveLr?cluster=devnet
+
+### Key Audit Highlights
+- **Continuous Curve Payouts:** Exact-zone predictions (`±0.25σ`, `1.5x` weight bonus) earned up to **2.42x** (`$62.67` target vs `$62.70` print -> `121.09 USD` on `50.00 USD`), near-miss predictions earned **0.94x** (soft cushion vs binary wipeout), and far outliers scaled smoothly down to **0.03x**.
+- **Strict Lock Enforcement:** Post-`lock_ts` 21st entry deterministically rejected on-chain with Anchor error `0x1776` (`6006`).
+- **Multi-Builder On-Chain Attribution:** All 20 entries tagged across `PHOENIX_PLUGIN` (`140 USD` staked), `JUPITER_WIDGET` (`140 USD`), `RESEARCH_FEED` (`110 USD`), and `DIRECT_WEB` (`165 USD`).
+- **Strict Vault Solvency & Gas Efficiency:** `sum(payouts) = 554.999991 USD <= vault = 555.000000 USD` (`$0.000009` integer floor dust) across 20 independent claims, executed for **0.0167 SOL** net gas (`npm run test:swarm`).
+
 ## The maths
 
 V1 uses continuous weights, integer arithmetic, and a protocol fee of zero. There is no median cutoff and nothing is sorted on chain. `SCALE` is `1_000_000` for 1.0. Prices are integers with 8 decimal places, so 1 USD is `100_000_000`. That matches the usual Pyth SOL/USD exponent.
@@ -87,7 +111,7 @@ A run on 3 December 2026 stopped before settlement, as expected with no Pyth key
 - The SOL/USD feed id, the 30 second window, the refund delay, and the payout maths in those tests are the same rules as the program.
 - Phoenix calls are mainnet reads against `https://perp-api.phoenix.trade`. Nothing is signed there. On 3 December 2026 the SOL perp's symbol in `GET /v1/view/exchange/markets` is `SOL`, not `SOL-PERP` (`SOL-PERP` is a 404). That list has no mark price. The mark is `GET /v1/market/SOL/mark-price`. Take-profit triggers are on `GET /v1/trader/state/{pubkey}`, under `snapshot.subaccounts[].triggers[]`. An empty trader omits that array. Saved copies of those responses are in `sdk/fixtures/`.
 - The demo mint is a new SPL token with 6 decimals. It is test USDC in name only. It is not Circle USDC and it is not redeemable.
-- The program is deployed on devnet at the id above. The demo mint, pools, and entries from the unsettle run are the accounts listed under Devnet demo. Settlement itself has not been run on those pools.
+- The program is deployed on devnet at the id above. The earlier 3 December accounts under Devnet demo stopped pre-settlement without a Pyth key; full end-to-end Pyth Hermes settlement, batched scoring, and 20-wallet payout claims are now verified on Devnet in pool `2znX9fWgQAFm37ssamToPs8NPEVNdYGX7MzpTyqpCbxT` (see **Live Devnet Verification & 20-Wallet Swarm Proof** above).
 
 ## Web app (`web/`)
 

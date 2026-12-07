@@ -760,7 +760,9 @@ function redactRpcUrl(url: string): string {
   return url.replace(/api-key=[^&]+/i, "api-key=***");
 }
 
-main().catch((error) => {
-  console.error("\nSwarm test failed:", error instanceof Error ? error.message : error);
-  process.exit(1);
-});
+main()
+  .then(() => process.exit(0))
+  .catch((error) => {
+    console.error("\nSwarm test failed:", error instanceof Error ? error.message : error);
+    process.exit(1);
+  });
